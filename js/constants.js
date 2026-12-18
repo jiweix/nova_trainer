@@ -113,6 +113,10 @@ const L_DRIVE_B_1 = ball({ speed: 5, spin: 4.5, type: 'top', drop: -5, bpm: 54 }
 const L_DRIVE_B_2 = ball({ speed: 5.5, spin: 5, type: 'top', drop: -5, bpm: 60 });
 const L_DRIVE_B_3 = ball({ speed: 6, spin: 6.5, type: 'top', drop: -5, bpm: 72 });
 
+const L_DRIVE_B_1_slow = ball({ speed: 5, spin: 4.5, type: 'top', drop: -5, bpm: 30 });
+const L_DRIVE_B_2_slow = ball({ speed: 5.5, spin: 5, type: 'top', drop: -5, bpm: 35 });
+const L_DRIVE_B_3_slow = ball({ speed: 6, spin: 6.5, type: 'top', drop: -5, bpm: 40 });
+
 const L_DRIVE_M_1 = ball({ speed: 5, spin: 4.5, type: 'top', drop: 0, bpm: 54 });
 const L_DRIVE_M_2 = ball({ speed: 5.5, spin: 5, type: 'top', drop: 0, bpm: 60 });
 const L_DRIVE_M_3 = ball({ speed: 6, spin: 6.5, type: 'top', drop: 0, bpm: 72 });
@@ -120,6 +124,8 @@ const L_DRIVE_M_3 = ball({ speed: 6, spin: 6.5, type: 'top', drop: 0, bpm: 72 })
 const L_DRIVE_F_1 = ball({ speed: 5, spin: 4.5, type: 'top', drop: 6, bpm: 54 });
 const L_DRIVE_F_2 = ball({ speed: 5.5, spin: 5, type: 'top', drop: 6, bpm: 60 });
 const L_DRIVE_F_3 = ball({ speed: 6, spin: 6.5, type: 'top', drop: 6, bpm: 72 });
+
+const L_HIGH_F_1 = ball({ speed: 3, spin: 3.5, type: 'top', height: 40, drop: 6, bpm: 35 });
 
 // Each step holds ball variants. Basic drills also store the active flag.
 const single = preset => [[[...preset, 1]]];
@@ -240,9 +246,9 @@ export const DEFAULT_DRILLS = {
         3: combine([L_DRIVE_F_3, L_DRIVE_F_3, L_DRIVE_B_3, L_DRIVE_M_3])
     },
     "L-footwork": {
-        1: combine([L_DRIVE_B_1, L_DRIVE_B_1, L_DRIVE_B_1, L_DRIVE_M_1, L_DRIVE_B_1, L_DRIVE_F_1]),
-        2: combine([L_DRIVE_B_2, L_DRIVE_B_2, L_DRIVE_B_2, L_DRIVE_M_2, L_DRIVE_B_2, L_DRIVE_F_2]),
-        3: combine([L_DRIVE_B_3, L_DRIVE_B_3, L_DRIVE_B_3, L_DRIVE_M_3, L_DRIVE_B_3, L_DRIVE_F_3])
+        1: combine([L_DRIVE_B_1_slow, L_DRIVE_B_1, L_DRIVE_B_1, L_DRIVE_M_1, L_DRIVE_B_1, L_HIGH_F_1]),
+        2: combine([L_DRIVE_B_2_slow, L_DRIVE_B_2, L_DRIVE_B_2, L_DRIVE_M_2, L_DRIVE_B_2, L_HIGH_F_1]),
+        3: combine([L_DRIVE_B_3_slow, L_DRIVE_B_3, L_DRIVE_B_3, L_DRIVE_M_3, L_DRIVE_B_3, L_HIGH_F_1])
     },
 
     // --- RANDOM ---
