@@ -125,7 +125,7 @@ const L_DRIVE_F_1 = ball({ speed: 5, spin: 4.5, type: 'top', drop: 6, bpm: 54 })
 const L_DRIVE_F_2 = ball({ speed: 5.5, spin: 5, type: 'top', drop: 6, bpm: 60 });
 const L_DRIVE_F_3 = ball({ speed: 6, spin: 6.5, type: 'top', drop: 6, bpm: 72 });
 
-const L_HIGH_F_1 = ball({ speed: 3, spin: 3.5, type: 'top', height: 40, drop: 6, bpm: 35 });
+const L_HIGH_F_1 = ball({ speed: 3, spin: 3.5, type: 'top', height: 40, drop: 6, bpm: 55 });
 
 // Each step holds ball variants. Basic drills also store the active flag.
 const single = preset => [[[...preset, 1]]];
