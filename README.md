@@ -10,11 +10,11 @@ From the repository root, run
 python3 -m http.server 8000 --bind 127.0.0.1
 ```
 
-Open [localhost:8000](http://localhost:8000) in Chrome or Edge. You can edit drills without the robot. To train, select **Connect to Nova S Pro** and pair over Bluetooth. Press Ctrl+C in the terminal to stop the server.
+Open [localhost:8000](http://localhost:8000) in Chrome or Edge. You can edit drills without the robot. To train, select **Connect to Silly Bot** and pair over Bluetooth. Press Ctrl+C in the terminal to stop the server.
 
 ## Customize drills
 
-Tap a drill to review its ball sequence, then choose **Start** or **Edit**. Long-press to edit directly. To change the built-in defaults, edit [js/constants.js](js/constants.js).
+Tap a drill to review its ball sequence, then choose **Start** or **Edit**. Adjust **Repeats** or **Time (s)** in the preview to update the collection’s run settings. When a run ends, tap **Start** again to repeat it. Long-press a drill to edit directly. To change the built-in defaults, edit [js/constants.js](js/constants.js).
 
 1. Define a ball preset. The suffixes in `PUSH_B_1` mean backhand and level 1. Use `F` for forehand and `M` for middle.
 

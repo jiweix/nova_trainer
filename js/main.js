@@ -204,7 +204,7 @@ window.saveDrillChanges = saveDrillChanges;
 window.togglePause = togglePause;
 window.stopRun = stopRun;
 
-window.handleDrillClick = (key, btn) => {
+window.handleDrillClick = (key, btn, onEnd) => {
     if (!bleState.isConnected) {
         showToast("Not connected - connect on the home screen");
         return;
@@ -212,7 +212,7 @@ window.handleDrillClick = (key, btn) => {
     commitRunInputs();   // empty or invalid Count / Time / Pause fields are corrected before the start
     document.querySelectorAll('.btn-drill').forEach(b => b.classList.remove('running'));
     btn.classList.add('running');
-    startDrillSequence(key);
+    startDrillSequence(key, onEnd);
 };
 
 // --- DOWNLOAD MODAL LOGIC (New) ---

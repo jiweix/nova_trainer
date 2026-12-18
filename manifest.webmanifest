@@ -1,6 +1,6 @@
 {
   "id": "./",
-  "name": "Nova Drill Control",
+  "name": "Nova Drill",
   "short_name": "Nova Drill",
   "description": "Web client for the Nova S Pro table tennis robot.",
   "start_url": "./",

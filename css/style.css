@@ -1410,3 +1410,24 @@ input, textarea, [contenteditable="true"], .share-code, .log-box {
 #detail-balls { overscroll-behavior: contain; padding: 0; }
 .detail-step { padding: 10px 0; border-top: 1px solid var(--border); }
 .detail-step div { white-space: pre-line; font-size: .9rem; line-height: 1.5; margin-top: 4px; }
+.detail-target {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 14px;
+}
+.detail-target select, #detail-count {
+    font: inherit;
+    font-size: 16px;
+    color: var(--text);
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 8px;
+}
+#detail-count { width: 4.5em; text-align: center; appearance: textfield; }
+#detail-count::-webkit-inner-spin-button { appearance: none; }
+.detail-target .stepper { gap: 6px; }
+.detail-target .stepper button { width: 40px; height: 40px; }

@@ -17,7 +17,8 @@ import {
     getSessionSummary,
     goalMinutes,
     levelFor,
-    reverseCalculate
+    reverseCalculate,
+    runMode
 } from './state.js';
 import { currentActiveSeconds } from './runner.js';
 import { startDrag, endDrag, dragOverItem } from './reorder.js';
@@ -104,6 +105,29 @@ function showDrillDetails(key, label, btn) {
     const list = document.getElementById('detail-balls');
     const status = document.getElementById('detail-status');
     status.textContent = '';
+    const mode = document.getElementById('detail-mode');
+    const target = document.getElementById('detail-count');
+    const loadTarget = () => {
+        mode.value = runMode;
+        target.value = document.getElementById('input-' + runMode).value;
+        target.setAttribute('aria-label', runMode === 'reps' ? 'Repeat count' : 'Time in seconds');
+    };
+    // Use the collection form's existing validation and persistence.
+    const saveTarget = () => {
+        const input = document.getElementById('input-' + runMode);
+        if (input.value === target.value) return;
+        input.value = target.value;
+        input.dispatchEvent(new Event('change'));
+        loadTarget();
+    };
+    mode.onchange = () => {
+        window.setMode(mode.value);
+        loadTarget();
+    };
+    target.onchange = saveTarget;
+    document.getElementById('detail-less').onclick = () => { target.stepDown(); saveTarget(); };
+    document.getElementById('detail-more').onclick = () => { target.stepUp(); saveTarget(); };
+    loadTarget();
     document.getElementById('detail-name').textContent = label;
     const count = activeBalls(steps);
     const summary = [count + (count === 1 ? ' ball' : ' balls')];
@@ -146,11 +170,15 @@ function showDrillDetails(key, label, btn) {
     };
     document.getElementById('detail-start').onclick = () => {
         if (!bleState.isConnected) {
-            status.textContent = 'Connect to Nova S Pro on the home screen to start.';
+            status.textContent = 'Connect to Silly Bot on the home screen to start.';
             return;
         }
+        saveTarget();
+        status.textContent = '';
         dialog.close();
-        window.handleDrillClick(key, btn);
+        window.handleDrillClick(key, btn, () => {
+            if (btn.isConnected && !dialog.open) dialog.showModal();
+        });
     };
     dialog.showModal();
     list.scrollTop = 0;
@@ -357,13 +385,13 @@ export function updateDrillButtonStates() {
     if (btnConnect) {
         btnConnect.classList.toggle('connecting', !!bleState.connecting && !bleState.isConnected);
         if (bleState.isConnected) {
-            btnConnect.textContent = "Disconnect Nova S Pro";
+            btnConnect.textContent = "Disconnect Silly Bot";
             btnConnect.classList.add('connected');
         } else if (bleState.connecting) {
             btnConnect.textContent = "Connecting…";
             btnConnect.classList.remove('connected');
         } else {
-            btnConnect.textContent = "Connect to Nova S Pro";
+            btnConnect.textContent = "Connect to Silly Bot";
             btnConnect.classList.remove('connected');
         }
     }

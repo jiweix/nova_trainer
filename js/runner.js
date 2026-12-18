@@ -137,7 +137,9 @@ const ui = {
     btnPause: document.getElementById('btn-pause')
 };
 
-export function startDrillSequence(drillName) {
+let onRunEnd = null;
+
+export function startDrillSequence(drillName, onEnd) {
     const rawParams = currentDrills[drillName] ? currentDrills[drillName][levelFor(drillName)] : null;
     if(!rawParams) {
          log("Drill data not found: " + drillName);
@@ -161,6 +163,7 @@ export function startDrillSequence(drillName) {
         return;
     }
     
+    onRunEnd = onEnd;
     activeDrillParams = executableSteps;
     // Random order only makes sense with 2 or more balls (also for drills saved before this rule)
     activeDrillRandom = !!currentDrills[drillName].random && executableSteps.length > 1;
@@ -613,6 +616,9 @@ export function stopRun() {
     // Stop command (rejects if the robot is already disconnected)
     sendPacket([0x80,1,0,1]).catch(() => {});
     log("Drill Stopped");
+    const finished = onRunEnd;
+    onRunEnd = null;
+    finished?.();
 }
 
 // Remote game-controller button (js/remote.js): during the countdown it skips it,
