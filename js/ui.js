@@ -24,7 +24,7 @@ import {
 } from './state.js';
 import { currentActiveSeconds } from './runner.js';
 import { startDrag, endDrag, dragOverItem } from './reorder.js';
-import { KEYS } from './constants.js';
+import { DEFAULT_DRILLS, KEYS } from './constants.js';
 import { bleState } from './bluetooth.js';
 import { showToast, formatDuration, askText, playGoalChime, activeBalls } from './utils.js'; 
 import { openEditor } from './editor.js';
@@ -138,7 +138,11 @@ function showDrillDetails(key, label, btn) {
     document.getElementById('detail-summary').textContent = summary.join(' · ');
 
     const restore = document.getElementById('restore-preset');
-    restore.hidden = !hasDrillOverrides(key);
+    restore.hidden = !DEFAULT_DRILLS[key];
+    restore.disabled = !hasDrillOverrides(key);
+    restore.textContent = restore.disabled
+        ? 'Restore latest preset · Already matches loaded preset'
+        : 'Restore latest preset';
     restore.onclick = () => {
         if (!window.confirm('Replace all levels of “' + label + '” with the latest preset? Local edits to this drill will be lost.')) return;
         try { restorePreset(key); }

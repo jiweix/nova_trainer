@@ -1440,3 +1440,8 @@ input, textarea, [contenteditable="true"], .share-code, .log-box {
     padding: 6px 0 12px;
     cursor: pointer;
 }
+#restore-preset:disabled {
+    color: var(--text-light);
+    text-decoration: none;
+    cursor: default;
+}
