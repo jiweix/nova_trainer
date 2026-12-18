@@ -1431,3 +1431,12 @@ input, textarea, [contenteditable="true"], .share-code, .log-box {
 #detail-count::-webkit-inner-spin-button { appearance: none; }
 .detail-target .stepper { gap: 6px; }
 .detail-target .stepper button { width: 40px; height: 40px; }
+#restore-preset {
+    align-self: flex-start;
+    color: var(--text);
+    background: transparent;
+    border: none;
+    text-decoration: underline;
+    padding: 6px 0 12px;
+    cursor: pointer;
+}

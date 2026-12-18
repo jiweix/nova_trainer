@@ -17,6 +17,8 @@ import {
     getSessionSummary,
     goalMinutes,
     levelFor,
+    hasDrillOverrides,
+    restorePreset,
     reverseCalculate,
     runMode
 } from './state.js';
@@ -134,6 +136,20 @@ function showDrillDetails(key, label, btn) {
     if (!key.startsWith('cust_')) summary.unshift('Level ' + level);
     if (drill.random) summary.push('Random order');
     document.getElementById('detail-summary').textContent = summary.join(' · ');
+
+    const restore = document.getElementById('restore-preset');
+    restore.hidden = !hasDrillOverrides(key);
+    restore.onclick = () => {
+        if (!window.confirm('Replace all levels of “' + label + '” with the latest preset? Local edits to this drill will be lost.')) return;
+        try { restorePreset(key); }
+        catch {
+            status.textContent = 'Could not save the preset. Your edits are unchanged.';
+            return;
+        }
+        dialog.close();
+        document.dispatchEvent(new CustomEvent('drills-updated'));
+        showToast('Latest preset restored');
+    };
 
     list.replaceChildren();
     steps.forEach((variants, index) => {

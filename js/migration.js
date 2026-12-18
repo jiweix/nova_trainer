@@ -1,9 +1,7 @@
 // One-time migration of v2 data (Basic/Combined/Complex + Custom A/B/C banks)
 // into the v3 collection model. v2 keys are only READ here, never written or removed,
 // so the v2 apps (nova / testnova) on the same origin keep working untouched.
-import { DEFAULT_DRILLS, CATEGORIES, KEYS, MAX_DRILLS_PER_COLLECTION } from './constants.js';
-
-const clone = (o) => JSON.parse(JSON.stringify(o));
+import { CATEGORIES, KEYS, MAX_DRILLS_PER_COLLECTION } from './constants.js';
 
 export const NOVA_COLLECTIONS = [
     { id: 'complex', name: 'Complex' },
@@ -47,7 +45,7 @@ export function migrateV2ToV3(storage) {
             catch (e) { return null; }
         };
 
-        const drills = parse('custom_drills') || parse('user_defaults') || clone(DEFAULT_DRILLS);
+        const drills = parse('custom_drills') || parse('user_defaults') || {};
         const order = parse('drill_order') || {};
         const banks = parse('custom_data') || {};
 

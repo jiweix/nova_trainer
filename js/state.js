@@ -102,8 +102,16 @@ export function initData() {
     };
     // Saved edits take precedence, while newly added built-ins remain available.
     const savedDrills = parseSaved(KEYS.drills) || parseSaved(KEYS.defaults);
-    currentDrills = { ...JSON.parse(JSON.stringify(DEFAULT_DRILLS)), ...savedDrills };
+    currentDrills = JSON.parse(JSON.stringify(DEFAULT_DRILLS));
+    for (const [key, saved] of Object.entries(savedDrills || {})) {
+        currentDrills[key] = DEFAULT_DRILLS[key] ? { ...currentDrills[key], ...saved } : saved;
+    }
     normalizeDrills();
+    // Older versions stored every preset. Keep ambiguous differences until explicitly reset.
+    if (Object.keys(savedDrills || {}).some(key => DEFAULT_DRILLS[key])) {
+        try { saveDrillsToStorage(); }
+        catch (error) { console.warn('Could not compact saved drills', error); }
+    }
 
     collections = loadCollections();
     // Keep saved order for remaining built-ins and append newly added drills.
@@ -287,7 +295,38 @@ function normalizeDrills() {
 
 export function setLevel(lvl) { selectedLevel = lvl; }
 export function setMode(mode) { runMode = mode; }
-export function saveDrillsToStorage() { localStorage.setItem(KEYS.drills, JSON.stringify(currentDrills)); }
+// Store only changed levels and flags so future preset updates reach untouched levels.
+function drillOverrides(key, drill) {
+    const preset = DEFAULT_DRILLS[key];
+    if (!preset) return drill;
+    return Object.fromEntries(Object.entries(drill).filter(([field, value]) =>
+        field === 'random' ? !!value !== !!preset.random :
+            JSON.stringify(value) !== JSON.stringify(preset[field])
+    ));
+}
+
+export function hasDrillOverrides(key) {
+    return !!DEFAULT_DRILLS[key] && Object.keys(drillOverrides(key, currentDrills[key])).length > 0;
+}
+
+export function saveDrillsToStorage() {
+    const saved = {};
+    for (const [key, drill] of Object.entries(currentDrills)) {
+        const changes = drillOverrides(key, drill);
+        if (!DEFAULT_DRILLS[key] || Object.keys(changes).length) saved[key] = changes;
+    }
+    localStorage.setItem(KEYS.drills, JSON.stringify(saved));
+}
+
+export function restorePreset(key) {
+    const previous = currentDrills[key];
+    currentDrills[key] = JSON.parse(JSON.stringify(DEFAULT_DRILLS[key]));
+    try { saveDrillsToStorage(); }
+    catch (error) {
+        currentDrills[key] = previous;
+        throw error;
+    }
+}
 
 export function saveDrillOrder() {
     saveCollections();

@@ -45,6 +45,6 @@ Tap a drill to review its ball sequence, then choose **Start** or **Edit**. Adju
 
 ## Saved data and backups
 
-The browser stores drills, collection order and training history in local storage. Saved drills and ordering take precedence over defaults. Test source changes in a fresh Incognito session to keep your regular data intact.
+The browser stores drills, collection order and training history in local storage. Untouched levels pick up new presets on reload. If a drill still shows old values, open its details and tap **Restore latest preset**. This discards local edits to all levels of that drill. Other drills, settings and history stay intact.
 
 Use CSV export for local drill backups. **Upload & Get Code** sends the selected drill to `nova.varandal.de`, even when running on localhost.
