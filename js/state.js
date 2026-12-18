@@ -1,4 +1,4 @@
-import { DEFAULT_DRILLS, RPM_MIN, RPM_MAX, SPIN_LIMITS, CATEGORIES, KEYS, MAX_COLLECTIONS } from './constants.js';
+import { DEFAULT_DRILLS, CATEGORIES, KEYS, MAX_COLLECTIONS } from './constants.js';
 import { showToast } from './utils.js';
 import { clearHistory } from './stats.js';
 import { migrateV2ToV3, makeDefaultCollections, NOVA_COLLECTIONS, BANKS } from './migration.js';
@@ -99,10 +99,23 @@ export function initData() {
         try { const v = JSON.parse(raw); return (v && typeof v === 'object') ? v : null; }
         catch (e) { console.error('Damaged data in ' + key, e); return null; }
     };
-    currentDrills = parseSaved(KEYS.drills) || parseSaved(KEYS.defaults) || JSON.parse(JSON.stringify(DEFAULT_DRILLS));
+    // Saved edits take precedence, while newly added built-ins remain available.
+    const savedDrills = parseSaved(KEYS.drills) || parseSaved(KEYS.defaults);
+    currentDrills = { ...JSON.parse(JSON.stringify(DEFAULT_DRILLS)), ...savedDrills };
     normalizeDrills();
 
     collections = loadCollections();
+    // Keep saved order for remaining built-ins and append newly added drills.
+    for (const col of collections) {
+        if (col.type !== 'nova') continue;
+        const keys = CATEGORIES[col.id];
+        if (!keys) continue;
+        col.drills = col.drills.filter(d => keys.includes(d.key));
+        const existing = new Set(col.drills.map(d => d.key));
+        for (const key of keys) {
+            if (!existing.has(key)) col.drills.push({ key });
+        }
+    }
 
     // Compatibility views for the current (v2-style) UI
     drillOrder = JSON.parse(JSON.stringify(CATEGORIES));
@@ -298,23 +311,7 @@ export function resetStats() {
 
 // --- Helper Functions ---
 
-export function calculateRPMs(speed, spin, type) {
-    const baseSpeed = 970 + (630.5 * speed);
-    const spinFactor = 342 * spin;
-    let top, bot;
-    if (type === 'top') { top = baseSpeed + spinFactor; bot = baseSpeed - spinFactor; } 
-    else { top = baseSpeed - spinFactor; bot = baseSpeed + spinFactor; }
-    return { top: Math.max(RPM_MIN, Math.min(RPM_MAX, Math.round(top))), bot: Math.max(RPM_MIN, Math.min(RPM_MAX, Math.round(bot))) };
-}
-
-export function reverseCalculate(top, bot) {
-    const type = top >= bot ? 'top' : 'back';
-    const baseSpeed = (top + bot) / 2;
-    const speedRaw = (baseSpeed - 970) / 630.5;
-    const diff = Math.abs(top - bot) / 2;
-    const spinRaw = diff / 342;
-    return { speed: Math.round(speedRaw * 2) / 2, spin: Math.round(spinRaw * 2) / 2, type: type };
-}
+export { calculateRPMs, reverseCalculate } from './constants.js';
 
 export function formatNameForKey(key) {
     return key.replace(/-/g, ' ').replace(/\b\w/g, l => l.toUpperCase());

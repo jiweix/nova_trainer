@@ -6,10 +6,38 @@ export const SALT = "Mjgx1jAwXDBaMFcxCz3JBgNVBAYT4kJF7Rkw";
 export const MSG_DONE = "00020300050100";
 
 export const CATEGORIES = {
-    basic: ["push(b)", "push(f)", "drive(b)", "drive(f)", "loop(b)", "loop(f)"],
-    combined: ["loop(b)-drive(b)", "loop(f)-drive(f)", "drive(f)-drive(b)", "push(f)-drive(f)", "push(b)-loop(b)", "loop(f)-drive(b)", "push(f)-loop(b)", "drive(f)-drive(f)", "push(b)-loop(f)", "push(f)-loop(f)", "loop(f)-loop(f)", "loop(b)-drive(f)"],
-    complex: ["push(b)-loop(f)-drive(b)", "push(f)-loop(b)-drive(f)", "loop(f)-drive(f)-drive(b)", "loop(b)-drive(f)-drive(b)", "drive(f)-drive(f)-drive(f)", "push(f)-loop(f)-drive(f)", "push(b)-loop(b)-drive(b)", "push(f)-loop(b)-drive(b)", "loop(f)-drive(b)-drive(f)", "loop(b)-drive(b)-drive(f)", "push(b)-loop(f)-drive(f)", "push(b)-loop(b)-drive(f)", "drive(b)-drive(f)-drive(f)", "random-drive", "23-random-drive", "all-random"],
-    "custom-a": [], "custom-b": [], "custom-c": [] 
+    complex: [
+        "push(b)-loop(b)-push(f)-loop(f)",
+        "L-3-points",
+        "L-3-points-r",
+        "L-footwork",
+        "push(b)-loop(f)-drive(b)",
+        "push(f)-loop(b)-drive(f)",
+        "push(f)-loop(f)-drive(f)",
+        "push(b)-loop(b)-drive(b)",
+        "push(f)-loop(b)-drive(b)",
+        "push(b)-loop(f)-drive(f)",
+        "push(b)-loop(b)-drive(f)",
+        "random-drive",
+        "23-random-drive",
+        "all-random"
+    ],
+    combined: [
+        "loop(b)-drive(b)",
+        "loop(f)-drive(f)",
+        "drive(f)-drive(b)",
+        "push(f)-drive(f)",
+        "push(b)-loop(b)",
+        "loop(f)-drive(b)",
+        "push(f)-loop(b)",
+        "drive(f)-drive(f)",
+        "push(b)-loop(f)",
+        "push(f)-loop(f)",
+        "loop(f)-loop(f)",
+        "loop(b)-drive(f)"
+    ],
+    "custom-a": [], "custom-b": [], "custom-c": [],
+    basic: []
 };
 
 // Physics Constants
@@ -31,78 +59,210 @@ export const SPIN_LIMITS = {
     "10": 0
 };
 
-// Helper to create standard drill steps
-const mkStep = (t, b, h, d, f, r) => [[t, b, h, d, f, r, 1]];
+export function calculateRPMs(speed, spin, type, roundRPM = Math.round) {
+    const baseSpeed = 970 + (630.5 * speed);
+    const spinFactor = 342 * spin;
+    let top, bot;
+    if (type === 'top') { top = baseSpeed + spinFactor; bot = baseSpeed - spinFactor; }
+    else { top = baseSpeed - spinFactor; bot = baseSpeed + spinFactor; }
+    return { top: Math.max(RPM_MIN, Math.min(RPM_MAX, roundRPM(top))), bot: Math.max(RPM_MIN, Math.min(RPM_MAX, roundRPM(bot))) };
+}
 
-// Standard Physics Presets
-const PUSH_B = [1547, 2915, 50, -5, 10, 1];
-const PUSH_F = [1547, 2915, 50, 5, 10, 1];
-const DRIVE_B = [3545, 2177, 50, -5, 40, 1];
-const DRIVE_F = [3545, 2177, 50, 5, 40, 1];
-const LOOP_B = [1520, 3572, 50, -5, 10, 1];
-const LOOP_F = [1520, 3572, 50, 5, 10, 1];
+export function reverseCalculate(top, bot) {
+    const type = top >= bot ? 'top' : 'back';
+    const baseSpeed = (top + bot) / 2;
+    const speedRaw = (baseSpeed - 970) / 630.5;
+    const diff = Math.abs(top - bot) / 2;
+    const spinRaw = diff / 342;
+    return { speed: Math.round(speedRaw * 2) / 2, spin: Math.round(spinRaw * 2) / 2, type: type };
+}
 
-// Helper to wrap preset arrays into the correct drill structure
-// Example: [A, B] -> [ [[...A]], [[...B]] ]
-const combine = (arr) => arr.map(d => [d]);
+// Speed and spin use half steps from 0 to 10. See SPIN_LIMITS above.
+// Truncate fractional RPMs to preserve the original presets. The editor rounds them.
+function ball({ speed, spin, type, height = 18, drop, bpm, reps = 1 }) {
+    const { top, bot } = calculateRPMs(speed, spin, type, Math.trunc);
+    return [top, bot, height, drop, (bpm - 30) / 0.6, reps];
+}
+
+// Presets use stroke, side (B or F) and level. Mix levels with combine([PUSH_B_2, DRIVE_F_3]).
+const PUSH_B_1 = ball({ speed: 1.5, spin: 2.5, type: 'back', drop: -5, bpm: 36 });
+const PUSH_B_2 = ball({ speed: 1.5, spin: 3, type: 'back', drop: -5, bpm: 42 });
+const PUSH_B_3 = ball({ speed: 1.5, spin: 3.5, type: 'back', drop: -5, bpm: 48 });
+
+const PUSH_F_1 = ball({ speed: 1.5, spin: 3, type: 'back', drop: 5, bpm: 36 });
+const PUSH_F_2 = ball({ speed: 1.5, spin: 3, type: 'back', drop: 5, bpm: 42 });
+const PUSH_F_3 = ball({ speed: 1.5, spin: 3.5, type: 'back', drop: 5, bpm: 48 });
+
+const DRIVE_B_1 = ball({ speed: 3, spin: 4, type: 'top', drop: -5, bpm: 54 });
+const DRIVE_B_2 = ball({ speed: 3.5, spin: 5, type: 'top', drop: -5, bpm: 60 });
+const DRIVE_B_3 = ball({ speed: 4, spin: 5.5, type: 'top', drop: -5, bpm: 72 });
+
+const DRIVE_F_1 = ball({ speed: 3, spin: 4, type: 'top', drop: 5, bpm: 54 });
+const DRIVE_F_2 = ball({ speed: 3.5, spin: 5, type: 'top', drop: 5, bpm: 60 });
+const DRIVE_F_3 = ball({ speed: 4, spin: 6, type: 'top', drop: 5, bpm: 72 });
+
+const LOOP_B_1 = ball({ speed: 2, spin: 4, type: 'back', drop: -5, bpm: 36 });
+const LOOP_B_2 = ball({ speed: 2, spin: 5, type: 'back', drop: -5, bpm: 42 });
+const LOOP_B_3 = ball({ speed: 2, spin: 6, type: 'back', drop: -5, bpm: 48 });
+
+const LOOP_F_1 = ball({ speed: 2, spin: 4, type: 'back', drop: 5, bpm: 36 });
+const LOOP_F_2 = ball({ speed: 2, spin: 5, type: 'back', drop: 5, bpm: 42 });
+const LOOP_F_3 = ball({ speed: 2, spin: 6, type: 'back', drop: 5, bpm: 48 });
+
+const L_DRIVE_B_1 = ball({ speed: 5, spin: 4.5, type: 'top', drop: -5, bpm: 54 });
+const L_DRIVE_B_2 = ball({ speed: 5.5, spin: 5, type: 'top', drop: -5, bpm: 60 });
+const L_DRIVE_B_3 = ball({ speed: 6, spin: 6.5, type: 'top', drop: -5, bpm: 72 });
+
+const L_DRIVE_M_1 = ball({ speed: 5, spin: 4.5, type: 'top', drop: 0, bpm: 54 });
+const L_DRIVE_M_2 = ball({ speed: 5.5, spin: 5, type: 'top', drop: 0, bpm: 60 });
+const L_DRIVE_M_3 = ball({ speed: 6, spin: 6.5, type: 'top', drop: 0, bpm: 72 });
+
+const L_DRIVE_F_1 = ball({ speed: 5, spin: 4.5, type: 'top', drop: 5, bpm: 54 });
+const L_DRIVE_F_2 = ball({ speed: 5.5, spin: 5, type: 'top', drop: 5, bpm: 60 });
+const L_DRIVE_F_3 = ball({ speed: 6, spin: 6.5, type: 'top', drop: 5, bpm: 72 });
+
+// Each step holds ball variants. Basic drills also store the active flag.
+const single = preset => [[[...preset, 1]]];
+const combine = presets => presets.map(preset => [preset]);
 
 export const DEFAULT_DRILLS = {
-    // --- BASIC ---
-    "push(b)": { 1: [mkStep(...PUSH_B)], 2: [mkStep(1205, 3257, 50, -5, 20, 1)], 3: [mkStep(863, 3599, 50, -5, 30, 1)] },
-    "push(f)": { 1: [mkStep(...PUSH_F)], 2: [mkStep(1205, 3257, 50, 5, 20, 1)], 3: [mkStep(863, 3599, 50, 5, 30, 1)] },
-    "drive(b)": { 1: [mkStep(...DRIVE_B)], 2: [mkStep(3545, 2177, 50, -5, 50, 1)], 3: [mkStep(3545, 2177, 50, -5, 70, 1)] },
-    "drive(f)": { 1: [mkStep(...DRIVE_F)], 2: [mkStep(3545, 2177, 50, 5, 50, 1)], 3: [mkStep(3545, 2177, 50, 5, 70, 1)] },
-    "loop(f)": { 1: [mkStep(...LOOP_F)], 2: [mkStep(1178, 3914, 50, 5, 20, 1)], 3: [mkStep(836, 4256, 50, 5, 30, 1)] },
-    "loop(b)": { 1: [mkStep(...LOOP_B)], 2: [mkStep(1178, 3914, 50, -5, 20, 1)], 3: [mkStep(836, 4256, 50, -5, 30, 1)] },
-
     // --- COMBINED ---
-    // Fixed: Removed inner brackets [LOOP_B] -> LOOP_B
-    "loop(b)-drive(b)": { 1: combine([LOOP_B, DRIVE_B]), 2: combine([LOOP_B, DRIVE_B]), 3: combine([LOOP_B, DRIVE_B]) },
-    "loop(f)-drive(f)": { 1: combine([LOOP_F, DRIVE_F]), 2: combine([LOOP_F, DRIVE_F]), 3: combine([LOOP_F, DRIVE_F]) },
-    "drive(f)-drive(b)": { 1: combine([DRIVE_F, DRIVE_B]), 2: combine([DRIVE_F, DRIVE_B]), 3: combine([DRIVE_F, DRIVE_B]) },
-    "push(f)-drive(f)": { 1: combine([PUSH_F, DRIVE_F]), 2: combine([PUSH_F, DRIVE_F]), 3: combine([PUSH_F, DRIVE_F]) },
-    "push(b)-loop(b)": { 1: combine([PUSH_B, LOOP_B]), 2: combine([PUSH_B, LOOP_B]), 3: combine([PUSH_B, LOOP_B]) },
-    "loop(f)-drive(b)": { 1: combine([LOOP_F, DRIVE_B]), 2: combine([LOOP_F, DRIVE_B]), 3: combine([LOOP_F, DRIVE_B]) },
-    "push(f)-loop(b)": { 1: combine([PUSH_F, LOOP_B]), 2: combine([PUSH_F, LOOP_B]), 3: combine([PUSH_F, LOOP_B]) },
-    "drive(f)-drive(f)": { 1: combine([DRIVE_F, DRIVE_F]), 2: combine([DRIVE_F, DRIVE_F]), 3: combine([DRIVE_F, DRIVE_F]) },
-    "push(b)-loop(f)": { 1: combine([PUSH_B, LOOP_F]), 2: combine([PUSH_B, LOOP_F]), 3: combine([PUSH_B, LOOP_F]) },
-    "push(f)-loop(f)": { 1: combine([PUSH_F, LOOP_F]), 2: combine([PUSH_F, LOOP_F]), 3: combine([PUSH_F, LOOP_F]) },
-    "loop(f)-loop(f)": { 1: combine([LOOP_F, LOOP_F]), 2: combine([LOOP_F, LOOP_F]), 3: combine([LOOP_F, LOOP_F]) },
-    "loop(b)-drive(f)": { 1: combine([LOOP_B, DRIVE_F]), 2: combine([LOOP_B, DRIVE_F]), 3: combine([LOOP_B, DRIVE_F]) },
+    "loop(b)-drive(b)": {
+        1: combine([LOOP_B_1, DRIVE_B_1]),
+        2: combine([LOOP_B_2, DRIVE_B_2]),
+        3: combine([LOOP_B_3, DRIVE_B_3])
+    },
+    "loop(f)-drive(f)": {
+        1: combine([LOOP_F_1, DRIVE_F_1]),
+        2: combine([LOOP_F_2, DRIVE_F_2]),
+        3: combine([LOOP_F_3, DRIVE_F_3])
+    },
+    "drive(f)-drive(b)": {
+        1: combine([DRIVE_F_1, DRIVE_B_1]),
+        2: combine([DRIVE_F_2, DRIVE_B_2]),
+        3: combine([DRIVE_F_3, DRIVE_B_3])
+    },
+    "push(f)-drive(f)": {
+        1: combine([PUSH_F_1, DRIVE_F_1]),
+        2: combine([PUSH_F_2, DRIVE_F_2]),
+        3: combine([PUSH_F_3, DRIVE_F_3])
+    },
+    "push(b)-loop(b)": {
+        1: combine([PUSH_B_1, LOOP_B_1]),
+        2: combine([PUSH_B_2, LOOP_B_2]),
+        3: combine([PUSH_B_3, LOOP_B_3])
+    },
+    "loop(f)-drive(b)": {
+        1: combine([LOOP_F_1, DRIVE_B_1]),
+        2: combine([LOOP_F_2, DRIVE_B_2]),
+        3: combine([LOOP_F_3, DRIVE_B_3])
+    },
+    "push(f)-loop(b)": {
+        1: combine([PUSH_F_1, LOOP_B_1]),
+        2: combine([PUSH_F_2, LOOP_B_2]),
+        3: combine([PUSH_F_3, LOOP_B_3])
+    },
+    "drive(f)-drive(f)": {
+        1: combine([DRIVE_F_1, DRIVE_F_1]),
+        2: combine([DRIVE_F_2, DRIVE_F_2]),
+        3: combine([DRIVE_F_3, DRIVE_F_3])
+    },
+    "push(b)-loop(f)": {
+        1: combine([PUSH_B_1, LOOP_F_1]),
+        2: combine([PUSH_B_2, LOOP_F_2]),
+        3: combine([PUSH_B_3, LOOP_F_3])
+    },
+    "push(f)-loop(f)": {
+        1: combine([PUSH_F_1, LOOP_F_1]),
+        2: combine([PUSH_F_2, LOOP_F_2]),
+        3: combine([PUSH_F_3, LOOP_F_3])
+    },
+    "loop(f)-loop(f)": {
+        1: combine([LOOP_F_1, LOOP_F_1]),
+        2: combine([LOOP_F_2, LOOP_F_2]),
+        3: combine([LOOP_F_3, LOOP_F_3])
+    },
+    "loop(b)-drive(f)": {
+        1: combine([LOOP_B_1, DRIVE_F_1]),
+        2: combine([LOOP_B_2, DRIVE_F_2]),
+        3: combine([LOOP_B_3, DRIVE_F_3])
+    },
 
     // --- COMPLEX ---
-    "push(b)-loop(f)-drive(b)": { 1: combine([PUSH_B, LOOP_F, DRIVE_B]), 2: combine([PUSH_B, LOOP_F, DRIVE_B]), 3: combine([PUSH_B, LOOP_F, DRIVE_B]) },
-    "push(f)-loop(b)-drive(f)": { 1: combine([PUSH_F, LOOP_B, DRIVE_F]), 2: combine([PUSH_F, LOOP_B, DRIVE_F]), 3: combine([PUSH_F, LOOP_B, DRIVE_F]) },
-    "loop(f)-drive(f)-drive(b)": { 1: combine([LOOP_F, DRIVE_F, DRIVE_B]), 2: combine([LOOP_F, DRIVE_F, DRIVE_B]), 3: combine([LOOP_F, DRIVE_F, DRIVE_B]) },
-    "loop(b)-drive(f)-drive(b)": { 1: combine([LOOP_B, DRIVE_F, DRIVE_B]), 2: combine([LOOP_B, DRIVE_F, DRIVE_B]), 3: combine([LOOP_B, DRIVE_F, DRIVE_B]) },
-    "drive(f)-drive(f)-drive(f)": { 1: combine([DRIVE_F, DRIVE_F, DRIVE_F]), 2: combine([DRIVE_F, DRIVE_F, DRIVE_F]), 3: combine([DRIVE_F, DRIVE_F, DRIVE_F]) },
-    "push(f)-loop(f)-drive(f)": { 1: combine([PUSH_F, LOOP_F, DRIVE_F]), 2: combine([PUSH_F, LOOP_F, DRIVE_F]), 3: combine([PUSH_F, LOOP_F, DRIVE_F]) },
-    "push(b)-loop(b)-drive(b)": { 1: combine([PUSH_B, LOOP_B, DRIVE_B]), 2: combine([PUSH_B, LOOP_B, DRIVE_B]), 3: combine([PUSH_B, LOOP_B, DRIVE_B]) },
-    "push(f)-loop(b)-drive(b)": { 1: combine([PUSH_F, LOOP_B, DRIVE_B]), 2: combine([PUSH_F, LOOP_B, DRIVE_B]), 3: combine([PUSH_F, LOOP_B, DRIVE_B]) },
-    "loop(f)-drive(b)-drive(f)": { 1: combine([LOOP_F, DRIVE_B, DRIVE_F]), 2: combine([LOOP_F, DRIVE_B, DRIVE_F]), 3: combine([LOOP_F, DRIVE_B, DRIVE_F]) },
-    "loop(b)-drive(b)-drive(f)": { 1: combine([LOOP_B, DRIVE_B, DRIVE_F]), 2: combine([LOOP_B, DRIVE_B, DRIVE_F]), 3: combine([LOOP_B, DRIVE_B, DRIVE_F]) },
-    "push(b)-loop(f)-drive(f)": { 1: combine([PUSH_B, LOOP_F, DRIVE_F]), 2: combine([PUSH_B, LOOP_F, DRIVE_F]), 3: combine([PUSH_B, LOOP_F, DRIVE_F]) },
-    "push(b)-loop(b)-drive(f)": { 1: combine([PUSH_B, LOOP_B, DRIVE_F]), 2: combine([PUSH_B, LOOP_B, DRIVE_F]), 3: combine([PUSH_B, LOOP_B, DRIVE_F]) },
-    "drive(b)-drive(f)-drive(f)": { 1: combine([DRIVE_B, DRIVE_F, DRIVE_F]), 2: combine([DRIVE_B, DRIVE_F, DRIVE_F]), 3: combine([DRIVE_B, DRIVE_F, DRIVE_F]) },
+    "push(b)-loop(f)-drive(b)": {
+        1: combine([PUSH_B_1, LOOP_F_1, DRIVE_B_1, DRIVE_B_1]),
+        2: combine([PUSH_B_2, LOOP_F_2, DRIVE_B_2, DRIVE_B_2]),
+        3: combine([PUSH_B_3, LOOP_F_3, DRIVE_B_3, DRIVE_B_3])
+    },
+    "push(f)-loop(b)-drive(f)": {
+        1: combine([PUSH_F_1, LOOP_B_1, DRIVE_F_1, DRIVE_F_1]),
+        2: combine([PUSH_F_2, LOOP_B_2, DRIVE_F_2, DRIVE_F_2]),
+        3: combine([PUSH_F_3, LOOP_B_3, DRIVE_F_3, DRIVE_F_3])
+    },
+    "push(f)-loop(f)-drive(f)": {
+        1: combine([PUSH_F_1, LOOP_F_1, DRIVE_F_1, DRIVE_F_1]),
+        2: combine([PUSH_F_2, LOOP_F_2, DRIVE_F_2, DRIVE_F_2]),
+        3: combine([PUSH_F_3, LOOP_F_3, DRIVE_F_3, DRIVE_F_3])
+    },
+    "push(b)-loop(b)-drive(b)": {
+        1: combine([PUSH_B_1, LOOP_B_1, DRIVE_B_1, DRIVE_B_1]),
+        2: combine([PUSH_B_2, LOOP_B_2, DRIVE_B_2, DRIVE_B_2]),
+        3: combine([PUSH_B_3, LOOP_B_3, DRIVE_B_3, DRIVE_B_3])
+    },
+    "push(f)-loop(b)-drive(b)": {
+        1: combine([PUSH_F_1, LOOP_B_1, DRIVE_B_1, DRIVE_B_1]),
+        2: combine([PUSH_F_2, LOOP_B_2, DRIVE_B_2, DRIVE_B_2]),
+        3: combine([PUSH_F_3, LOOP_B_3, DRIVE_B_3, DRIVE_B_3])
+    },
+    "push(b)-loop(f)-drive(f)": {
+        1: combine([PUSH_B_1, LOOP_F_1, DRIVE_F_1, DRIVE_F_1]),
+        2: combine([PUSH_B_2, LOOP_F_2, DRIVE_F_2, DRIVE_F_2]),
+        3: combine([PUSH_B_3, LOOP_F_3, DRIVE_F_3, DRIVE_F_3])
+    },
+    "push(b)-loop(b)-drive(f)": {
+        1: combine([PUSH_B_1, LOOP_B_1, DRIVE_F_1, DRIVE_F_1]),
+        2: combine([PUSH_B_2, LOOP_B_2, DRIVE_F_2, DRIVE_F_2]),
+        3: combine([PUSH_B_3, LOOP_B_3, DRIVE_F_3, DRIVE_F_3])
+    },
+    "push(b)-loop(b)-push(f)-loop(f)": {
+        1: combine([PUSH_B_1, LOOP_B_1, PUSH_F_1, LOOP_F_1]),
+        2: combine([PUSH_B_2, LOOP_B_2, PUSH_F_2, LOOP_F_2]),
+        3: combine([PUSH_B_3, LOOP_B_3, PUSH_F_3, LOOP_F_3])
+    },
+    "L-3-points": {
+        1: combine([L_DRIVE_B_1, L_DRIVE_B_1, L_DRIVE_F_1, L_DRIVE_M_1]),
+        2: combine([L_DRIVE_B_2, L_DRIVE_B_2, L_DRIVE_F_2, L_DRIVE_M_2]),
+        3: combine([L_DRIVE_B_3, L_DRIVE_B_3, L_DRIVE_F_3, L_DRIVE_M_3])
+    },
+    "L-3-points-r": {
+        1: combine([L_DRIVE_F_1, L_DRIVE_F_1, L_DRIVE_B_1, L_DRIVE_M_1]),
+        2: combine([L_DRIVE_F_2, L_DRIVE_F_2, L_DRIVE_B_2, L_DRIVE_M_2]),
+        3: combine([L_DRIVE_F_3, L_DRIVE_F_3, L_DRIVE_B_3, L_DRIVE_M_3])
+    },
+    "L-footwork": {
+        1: combine([L_DRIVE_B_1, L_DRIVE_B_1, L_DRIVE_B_1, L_DRIVE_M_1, L_DRIVE_B_1, L_DRIVE_F_1]),
+        2: combine([L_DRIVE_B_2, L_DRIVE_B_2, L_DRIVE_B_2, L_DRIVE_M_2, L_DRIVE_B_2, L_DRIVE_F_2]),
+        3: combine([L_DRIVE_B_3, L_DRIVE_B_3, L_DRIVE_B_3, L_DRIVE_M_3, L_DRIVE_B_3, L_DRIVE_F_3])
+    },
 
     // --- RANDOM ---
-    "random-drive": { 
-        1: combine([DRIVE_F, DRIVE_B]), 
-        2: combine([DRIVE_F, DRIVE_B]), 
-        3: combine([DRIVE_F, DRIVE_B]), 
-        random: true 
+    "random-drive": {
+        1: combine([DRIVE_F_1, DRIVE_B_1]),
+        2: combine([DRIVE_F_2, DRIVE_B_2]),
+        3: combine([DRIVE_F_3, DRIVE_B_3]),
+        random: true
     },
-    "23-random-drive": { 
-        1: combine([DRIVE_F, DRIVE_B, DRIVE_F]), 
-        2: combine([DRIVE_F, DRIVE_B, DRIVE_F]), 
-        3: combine([DRIVE_F, DRIVE_B, DRIVE_F]), 
-        random: true 
+    "23-random-drive": {
+        1: combine([DRIVE_F_1, DRIVE_B_1, DRIVE_F_1]),
+        2: combine([DRIVE_F_2, DRIVE_B_2, DRIVE_F_2]),
+        3: combine([DRIVE_F_3, DRIVE_B_3, DRIVE_F_3]),
+        random: true
     },
-    "all-random": { 
-        1: combine([PUSH_F, PUSH_B, DRIVE_F, DRIVE_B]), 
-        2: combine([PUSH_F, PUSH_B, DRIVE_F, DRIVE_B]), 
-        3: combine([PUSH_F, PUSH_B, DRIVE_F, DRIVE_B]), 
-        random: true 
+    "all-random": {
+        1: combine([PUSH_F_1, PUSH_B_1, DRIVE_F_1, DRIVE_B_1]),
+        2: combine([PUSH_F_2, PUSH_B_2, DRIVE_F_2, DRIVE_B_2]),
+        3: combine([PUSH_F_3, PUSH_B_3, DRIVE_F_3, DRIVE_B_3]),
+        random: true
     }
 };
 // --- v3 storage keys (v2 keys are only ever READ, by migration.js) ---

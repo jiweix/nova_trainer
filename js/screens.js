@@ -46,6 +46,9 @@ export function renderHome() {
         }
 
         const n = collectionDrills(col.id).length;
+        // Reordering needs every collection ID, including hidden rows.
+        if (col.type === 'nova' && n === 0) row.style.display = 'none';
+
         const count = document.createElement('span');
         count.className = 'collection-count-pill';
         count.textContent = n;

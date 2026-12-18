@@ -6,9 +6,9 @@ import { DEFAULT_DRILLS, CATEGORIES, KEYS, MAX_DRILLS_PER_COLLECTION } from './c
 const clone = (o) => JSON.parse(JSON.stringify(o));
 
 export const NOVA_COLLECTIONS = [
-    { id: 'basic', name: 'Basic' },
+    { id: 'complex', name: 'Complex' },
     { id: 'combined', name: 'Combined' },
-    { id: 'complex', name: 'Complex' }
+    { id: 'basic', name: 'Basic' }
 ];
 
 export const BANKS = [
