@@ -14,7 +14,8 @@ export let collections = [];
 export let currentDrills = {};
 export let userCustomDrills = { "custom-a": [], "custom-b": [], "custom-c": [] };
 export let drillOrder = JSON.parse(JSON.stringify(CATEGORIES)); 
-export let selectedLevel = 1;
+const DEFAULT_LEVEL = 3;
+export let selectedLevel = DEFAULT_LEVEL;
 export let runMode = "reps";
 export let appStats = { balls: 0, drills: 0, seconds: 0 };
 
@@ -51,7 +52,7 @@ export function setLastPlayed(key) {
 // --- Start Countdown Setting (0 - 5 s, 0 = start immediately) ---
 export const COUNTDOWN_MIN = 0;
 export const COUNTDOWN_MAX = 5;
-export const COUNTDOWN_DEFAULT = 5;
+export const COUNTDOWN_DEFAULT = 3;
 
 function sanitizeCountdown(val) {
     val = Math.round(parseFloat(val));
@@ -156,7 +157,7 @@ export function collectionDrills(id) {
 }
 
 // Run settings are remembered per collection (level only matters in the 3 Nova collections)
-export const DEFAULT_COLLECTION_SETTINGS = { mode: 'reps', reps: 10, time: 60, pause: 0, level: 1 };
+export const DEFAULT_COLLECTION_SETTINGS = { mode: 'reps', reps: 10, time: 60, pause: 0, level: DEFAULT_LEVEL };
 export function getCollectionSettings(id) {
     const col = getCollection(id);
     return { ...DEFAULT_COLLECTION_SETTINGS, ...((col && col.settings) || {}) };

@@ -85,13 +85,13 @@ function ball({ speed, spin, type, height = 18, drop, bpm, reps = 1 }) {
 }
 
 // Presets use stroke, side (B or F) and level. Mix levels with combine([PUSH_B_2, DRIVE_F_3]).
-const PUSH_B_1 = ball({ speed: 1.5, spin: 2.5, type: 'back', drop: -5, bpm: 36 });
-const PUSH_B_2 = ball({ speed: 1.5, spin: 3, type: 'back', drop: -5, bpm: 42 });
-const PUSH_B_3 = ball({ speed: 1.5, spin: 3.5, type: 'back', drop: -5, bpm: 48 });
+const PUSH_B_1 = ball({ speed: 1.5, spin: 2.5, type: 'back', drop: -5, bpm: 42 });
+const PUSH_B_2 = ball({ speed: 1.5, spin: 3, type: 'back', drop: -5, bpm: 48 });
+const PUSH_B_3 = ball({ speed: 1.5, spin: 3.5, type: 'back', drop: -5, bpm: 56 });
 
-const PUSH_F_1 = ball({ speed: 1.5, spin: 3, type: 'back', drop: 5, bpm: 36 });
-const PUSH_F_2 = ball({ speed: 1.5, spin: 3, type: 'back', drop: 5, bpm: 42 });
-const PUSH_F_3 = ball({ speed: 1.5, spin: 3.5, type: 'back', drop: 5, bpm: 48 });
+const PUSH_F_1 = ball({ speed: 1.5, spin: 3, type: 'back', drop: 5, bpm: 42 });
+const PUSH_F_2 = ball({ speed: 1.5, spin: 3, type: 'back', drop: 5, bpm: 48 });
+const PUSH_F_3 = ball({ speed: 1.5, spin: 3.5, type: 'back', drop: 5, bpm: 56 });
 
 const DRIVE_B_1 = ball({ speed: 3, spin: 4, type: 'top', drop: -5, bpm: 54 });
 const DRIVE_B_2 = ball({ speed: 3.5, spin: 5, type: 'top', drop: -5, bpm: 60 });
@@ -101,13 +101,13 @@ const DRIVE_F_1 = ball({ speed: 3, spin: 4, type: 'top', drop: 5, bpm: 54 });
 const DRIVE_F_2 = ball({ speed: 3.5, spin: 5, type: 'top', drop: 5, bpm: 60 });
 const DRIVE_F_3 = ball({ speed: 4, spin: 6, type: 'top', drop: 5, bpm: 72 });
 
-const LOOP_B_1 = ball({ speed: 2, spin: 4, type: 'back', drop: -5, bpm: 36 });
-const LOOP_B_2 = ball({ speed: 2, spin: 5, type: 'back', drop: -5, bpm: 42 });
-const LOOP_B_3 = ball({ speed: 2, spin: 6, type: 'back', drop: -5, bpm: 48 });
+const LOOP_B_1 = ball({ speed: 2, spin: 4, type: 'back', drop: -5, bpm: 42 });
+const LOOP_B_2 = ball({ speed: 2, spin: 5, type: 'back', drop: -5, bpm: 48 });
+const LOOP_B_3 = ball({ speed: 2, spin: 6, type: 'back', drop: -5, bpm: 56 });
 
-const LOOP_F_1 = ball({ speed: 2, spin: 4, type: 'back', drop: 5, bpm: 36 });
-const LOOP_F_2 = ball({ speed: 2, spin: 5, type: 'back', drop: 5, bpm: 42 });
-const LOOP_F_3 = ball({ speed: 2, spin: 6, type: 'back', drop: 5, bpm: 48 });
+const LOOP_F_1 = ball({ speed: 2, spin: 4, type: 'back', drop: 5, bpm: 42 });
+const LOOP_F_2 = ball({ speed: 2, spin: 5, type: 'back', drop: 5, bpm: 48 });
+const LOOP_F_3 = ball({ speed: 2, spin: 6, type: 'back', drop: 5, bpm: 56 });
 
 const L_DRIVE_B_1 = ball({ speed: 5, spin: 4.5, type: 'top', drop: -5, bpm: 54 });
 const L_DRIVE_B_2 = ball({ speed: 5.5, spin: 5, type: 'top', drop: -5, bpm: 60 });
@@ -117,9 +117,9 @@ const L_DRIVE_M_1 = ball({ speed: 5, spin: 4.5, type: 'top', drop: 0, bpm: 54 })
 const L_DRIVE_M_2 = ball({ speed: 5.5, spin: 5, type: 'top', drop: 0, bpm: 60 });
 const L_DRIVE_M_3 = ball({ speed: 6, spin: 6.5, type: 'top', drop: 0, bpm: 72 });
 
-const L_DRIVE_F_1 = ball({ speed: 5, spin: 4.5, type: 'top', drop: 5, bpm: 54 });
-const L_DRIVE_F_2 = ball({ speed: 5.5, spin: 5, type: 'top', drop: 5, bpm: 60 });
-const L_DRIVE_F_3 = ball({ speed: 6, spin: 6.5, type: 'top', drop: 5, bpm: 72 });
+const L_DRIVE_F_1 = ball({ speed: 5, spin: 4.5, type: 'top', drop: 6, bpm: 54 });
+const L_DRIVE_F_2 = ball({ speed: 5.5, spin: 5, type: 'top', drop: 6, bpm: 60 });
+const L_DRIVE_F_3 = ball({ speed: 6, spin: 6.5, type: 'top', drop: 6, bpm: 72 });
 
 // Each step holds ball variants. Basic drills also store the active flag.
 const single = preset => [[[...preset, 1]]];
