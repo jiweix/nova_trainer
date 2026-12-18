@@ -16,7 +16,8 @@ import {
     lastPlayedDrill,
     getSessionSummary,
     goalMinutes,
-    levelFor
+    levelFor,
+    reverseCalculate
 } from './state.js';
 import { currentActiveSeconds } from './runner.js';
 import { startDrag, endDrag, dragOverItem } from './reorder.js';
@@ -95,6 +96,66 @@ export function updateLastPlayedHighlight() {
     }
 }
 
+function showDrillDetails(key, label, btn) {
+    const dialog = document.getElementById('drill-details');
+    const drill = currentDrills[key];
+    const level = levelFor(key);
+    const steps = drill[level];
+    const list = document.getElementById('detail-balls');
+    const status = document.getElementById('detail-status');
+    status.textContent = '';
+    document.getElementById('detail-name').textContent = label;
+    const count = activeBalls(steps);
+    const summary = [count + (count === 1 ? ' ball' : ' balls')];
+    if (!key.startsWith('cust_')) summary.unshift('Level ' + level);
+    if (drill.random) summary.push('Random order');
+    document.getElementById('detail-summary').textContent = summary.join(' · ');
+
+    list.replaceChildren();
+    steps.forEach((variants, index) => {
+        const row = document.createElement('div');
+        row.className = 'detail-step';
+        const title = document.createElement('strong');
+        title.textContent = 'Ball ' + (index + 1) + (variants[0][6] === 0 ? ' · Off' : '');
+        row.append(title);
+        variants.forEach((ball, i) => {
+            const [top, bottom, height, drop, freq, reps, , speed, spin, type, scatter] = ball;
+            const settings = speed == null ? reverseCalculate(top, bottom) : { speed, spin, type };
+            const variant = document.createElement('div');
+            const prefix = variants.length > 1 ? 'Variant ' + (i + 1) + ' · ' : '';
+            const rotation = settings.type === 'top' ? 'Topspin' : 'Backspin';
+            const spread = scatter ? ' ± ' + scatter : '';
+            variant.textContent = prefix + rotation + ' ' + settings.spin + ' · Speed ' + settings.speed
+                + ' · ' + Math.round(30 + freq * 0.6) + ' BPM'
+                + '\nHeight ' + height + ' · Drop ' + drop + spread + ' · Reps ' + reps;
+            row.append(variant);
+        });
+        list.append(row);
+    });
+
+    dialog.querySelector('.modal-close').onclick = () => dialog.close();
+    dialog.onclick = event => {
+        if (event.target !== dialog) return;
+        const rect = dialog.getBoundingClientRect();
+        if (event.clientX < rect.left || event.clientX > rect.right ||
+            event.clientY < rect.top || event.clientY > rect.bottom) dialog.close();
+    };
+    document.getElementById('detail-edit').onclick = () => {
+        dialog.close();
+        openEditor(key);
+    };
+    document.getElementById('detail-start').onclick = () => {
+        if (!bleState.isConnected) {
+            status.textContent = 'Connect to Nova S Pro on the home screen to start.';
+            return;
+        }
+        dialog.close();
+        window.handleDrillClick(key, btn);
+    };
+    dialog.showModal();
+    list.scrollTop = 0;
+}
+
 function createButton(container, key, label, allowSort, category) {
     const btn = document.createElement('button');
     btn.className = 'btn-drill';
@@ -159,9 +220,9 @@ function createButton(container, key, label, allowSort, category) {
 
     btn.onclick = (e) => {
         if(btn.classList.contains('dragging')) return;
-        // Releasing after a long press (which opened the editor) must not also start the drill
+        // Releasing after a long press (which opened the editor) must not also open details
         if (longPressFired) { longPressFired = false; return; }
-        window.handleDrillClick(key, btn);
+        showDrillDetails(key, label, btn);
     };
     
     const start = (e) => {

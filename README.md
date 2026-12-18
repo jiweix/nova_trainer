@@ -14,7 +14,7 @@ Open [localhost:8000](http://localhost:8000) in Chrome or Edge. You can edit dri
 
 ## Customize drills
 
-Long-press a drill to edit it in the browser. To change the built-in defaults, edit [js/constants.js](js/constants.js).
+Tap a drill to review its ball sequence, then choose **Start** or **Edit**. Long-press to edit directly. To change the built-in defaults, edit [js/constants.js](js/constants.js).
 
 1. Define a ball preset. The suffixes in `PUSH_B_1` mean backhand and level 1. Use `F` for forehand and `M` for middle.
 

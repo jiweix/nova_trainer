@@ -130,8 +130,8 @@ export function openCollection(id, push = true) {
     $('collection-title').textContent = col.name;
     $('collection-title').classList.toggle('editable', col.type === 'user');
     $('collection-hint').textContent = col.type === 'user'
-        ? 'Long press a drill to edit it. Swipe left to delete.'
-        : 'Long press a drill to edit it.';
+        ? 'Tap a drill for details. Hold to edit. Swipe left to delete.'
+        : 'Tap a drill for details. Hold to edit.';
     $('collection-tag').classList.toggle('hidden', col.type !== 'nova');
     $('grp-difficulty').style.display = col.type === 'nova' ? 'flex' : 'none';
     // Only own collections can be renamed (delete: swipe on the home screen)

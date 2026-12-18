@@ -110,7 +110,7 @@
         </div>
 
         <div id="drill-list" class="drill-list"></div>
-        <div class="screen-hint" id="collection-hint">Long press a drill to edit it.</div>
+        <div class="screen-hint" id="collection-hint">Tap a drill for details. Hold to edit.</div>
     </div><!-- /screen-collection -->
     
     <div id="screen-settings" class="hidden">
@@ -276,6 +276,20 @@
         </div>
     </div>
 </div>
+
+<dialog id="drill-details" aria-labelledby="detail-name">
+    <div class="modal-header">
+        <div class="modal-title" id="detail-name"></div>
+        <button class="modal-close" aria-label="Close drill details" autofocus>×</button>
+    </div>
+    <div class="detail-actions">
+        <button class="btn-modal btn-save" id="detail-start">Start</button>
+        <button class="btn-modal btn-save-as" id="detail-edit">Edit</button>
+    </div>
+    <div id="detail-status" role="status"></div>
+    <div id="detail-summary"></div>
+    <div class="modal-body" id="detail-balls"></div>
+</dialog>
 
 <div id="download-modal" class="modal-overlay">
     <div class="modal" style="height:auto; min-height:300px;">

@@ -1384,3 +1384,29 @@ input, textarea, [contenteditable="true"], .share-code, .log-box {
 
 /* Settings rows: keep the text clear of the switch / field on the right */
 .set-item > div:has(> .set-sub) { flex: 1; min-width: 0; padding-right: 14px; }
+
+/* Drill preview keeps the actions visible while the sequence scrolls. */
+#drill-details {
+    margin: auto;
+    width: min(92vw, 400px);
+    max-height: 88vh;
+    max-height: 88dvh;
+    box-sizing: border-box;
+    padding: 20px;
+    border: none;
+    border-radius: 24px;
+    background: var(--surface);
+    color: var(--text);
+    overflow: hidden;
+}
+#drill-details[open] { display: flex; flex-direction: column; }
+#drill-details::backdrop { background: rgba(0,0,0,.5); }
+#drill-details .modal-title { white-space: normal; overflow-wrap: anywhere; }
+#drill-details .modal-close { background: transparent; border: none; }
+.detail-actions { display: flex; gap: 10px; }
+#detail-start { background: var(--primary-dim); }
+#detail-status:not(:empty) { margin-top: 12px; color: var(--danger); }
+#detail-summary { margin: 16px 0 8px; font-weight: 600; }
+#detail-balls { overscroll-behavior: contain; padding: 0; }
+.detail-step { padding: 10px 0; border-top: 1px solid var(--border); }
+.detail-step div { white-space: pre-line; font-size: .9rem; line-height: 1.5; margin-top: 4px; }
