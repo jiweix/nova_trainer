@@ -1,0 +1,21 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/WSjiJ6fbF2WrZdjOq8P3xjD1FFv1/state/trainer {
+      function owner() {
+        return request.auth != null && request.auth.uid == 'WSjiJ6fbF2WrZdjOq8P3xjD1FFv1';
+      }
+      function valid() {
+        return request.resource.data.keys().hasOnly(['version', 'revision', 'payload'])
+          && request.resource.data.version == 1
+          && request.resource.data.revision is int
+          && request.resource.data.payload is string
+          && request.resource.data.payload.size() <= 900000;
+      }
+      allow get: if owner();
+      allow create: if owner() && valid() && request.resource.data.revision == 1;
+      allow update: if owner() && valid()
+        && request.resource.data.revision == resource.data.revision + 1;
+    }
+  }
+}

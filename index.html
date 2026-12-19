@@ -55,7 +55,7 @@
 
     <div class="footer-row">
         <div id="stats-display">Balls: 0 | Drills: 0</div>
-        <div class="app-version">v.8.8.8</div>
+        <div class="app-version">v.8.8.9</div>
     </div>
 
     </div><!-- /screen-home -->
@@ -122,9 +122,23 @@
             <div class="topbar-spacer"></div>
         </div>
 
+        <div class="set-sec">Cloud sync</div>
+        <div id="cloud-panel" class="set-grp">
+            <p id="cloud-status" role="status">Local only. Sign in to sync with Firebase.</p>
+            <form id="cloud-login" onsubmit="return false">
+                <input id="cloud-email" type="email" autocomplete="username" placeholder="Email" aria-label="Email" required>
+                <input id="cloud-password" type="password" autocomplete="current-password" placeholder="Password" aria-label="Password" required>
+                <button class="btn-modal btn-save" id="cloud-signin">Sign in</button>
+            </form>
+            <div id="cloud-actions" hidden>
+                <button class="btn-modal btn-save" id="cloud-sync">Sync now</button>
+                <button class="btn-modal btn-save-as" id="cloud-logout">Sign out</button>
+            </div>
+            <small id="cloud-last"></small>
+        </div>
+
         <div class="set-sec">Import &amp; backup</div>
         <div class="set-grp">
-            <div class="set-item" onclick="window.handleDownloadDialog()">Import by code<span class="chev">›</span></div>
             <div class="set-item" onclick="document.getElementById('csv-input').click()">Import from CSV<span class="chev">›</span></div>
             <div class="set-item" onclick="exportCustomDrills()">Backup to CSV<span class="chev">›</span></div>
         </div>
@@ -222,10 +236,6 @@
                 <div class="modal-close" onclick="window.requestCloseEditor()">×</div>
             </div>
             <div class="header-actions">
-                <button class="btn-header-share" onclick="window.handleShareDrill()" title="Share this drill with a code">
-                    <svg viewBox="0 0 24 24"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"></path><polyline points="16 6 12 2 8 6"></polyline><line x1="12" y1="2" x2="12" y2="15"></line></svg>
-                    <span>Share drill</span>
-                </button>
                 <label class="random-toggle-container">
                     <span class="toggle-label">Random</span>
                     <input type="checkbox" id="chk-drill-random">
@@ -302,62 +312,6 @@
     <button id="restore-preset" hidden>Restore latest preset</button>
     <div class="modal-body" id="detail-balls"></div>
 </dialog>
-
-<div id="download-modal" class="modal-overlay">
-    <div class="modal" style="height:auto; min-height:300px;">
-        <div class="modal-header">
-            <div class="modal-title">Import by code</div>
-            <div class="modal-close" onclick="window.closeDownloadModal()">×</div>
-        </div>
-        <div class="modal-body" style="display:flex; flex-direction:column; gap:20px; padding-top:15px;">
-            <div class="control-pill" style="box-shadow:none; border:1px solid var(--border);">
-                <label>Share Code</label>
-                <input type="text" id="dl-code" placeholder="ABC123" maxlength="6" 
-                       style="text-align:center; letter-spacing:4px; text-transform:uppercase; font-size:1.6rem; color:var(--primary); font-weight:800;">
-            </div>
-            <div style="text-align:center; font-size:0.85rem; color:var(--text-light);">The drill is saved in <b>Imported drills</b>.</div>
-        </div>
-        <div class="modal-footer">
-             <button class="btn-modal btn-save" onclick="window.performDownload()">Download & Import</button>
-        </div>
-    </div>
-</div>
-
-<div id="share-confirm-modal" class="modal-overlay">
-    <div class="modal" style="height:auto; width:90%; max-width:360px;">
-        <div class="modal-header">
-            <div class="modal-title">Share Drill</div>
-            <div class="modal-close" onclick="window.closeShareConfirm()">×</div>
-        </div>
-        <div class="modal-body share-body">
-            <div class="share-drill-name" id="share-confirm-name"></div>
-            <p>This uploads the drill to the online sharing server of this web app (<b id="share-server-host">nova.varandal.de</b>) and gives you a <b>6-character code</b>.</p>
-            <p>Anyone who has the code can import the drill: <b>Settings (⚙) → Import by code</b>, then enter the code.</p>
-        </div>
-        <div class="modal-footer">
-            <button class="btn-modal btn-save-as" onclick="window.closeShareConfirm()">Cancel</button>
-            <button class="btn-modal btn-save" id="btn-share-confirm" onclick="window.performShare()">Upload &amp; Get Code</button>
-        </div>
-    </div>
-</div>
-
-<div id="share-result-modal" class="modal-overlay">
-    <div class="modal" style="height:auto; width:90%; max-width:360px;">
-        <div class="modal-header">
-            <div class="modal-title">Drill Shared</div>
-            <div class="modal-close" onclick="window.closeShareResult()">×</div>
-        </div>
-        <div class="modal-body share-body">
-            <div class="share-drill-name" id="share-result-name"></div>
-            <div class="share-code" id="share-code">------</div>
-            <p>Others enter this code under <b>Settings (⚙) → Import by code</b>.</p>
-        </div>
-        <div class="modal-footer">
-            <button class="btn-modal btn-save-as" id="btn-share-send" onclick="window.sendShareCode()" style="display:none">Send…</button>
-            <button class="btn-modal btn-save" onclick="window.copyShareCode()">Copy Code</button>
-        </div>
-    </div>
-</div>
 
 <div id="save-as-modal" class="modal-overlay">
     <div class="modal" style="height:auto; min-height:300px;">

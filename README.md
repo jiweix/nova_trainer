@@ -47,4 +47,18 @@ Tap a drill to review its ball sequence, then choose **Start** or **Edit**. Adju
 
 The browser stores drills, collection order and training history in local storage. Untouched levels pick up new presets on reload. If a drill still shows old values, open its details and tap **Restore latest preset**. This discards local edits to all levels of that drill. Other drills, settings and history stay intact.
 
-Use CSV export for local drill backups. **Upload & Get Code** sends the selected drill to `nova.varandal.de`, even when running on localhost.
+Use **Settings → Backup to CSV** for drill backups. CSV does not include training history.
+
+## Private Firebase sync
+
+1. In [Firebase Authentication](https://console.firebase.google.com/project/nova-f7039/authentication/providers), enable Email/Password. Use the existing owner account.
+2. Create the default Firestore database in production mode. Publish [firestore.rules](firestore.rules) in the [Rules tab](https://console.firebase.google.com/project/nova-f7039/firestore/rules). GitHub Pages does not deploy database rules. These rules assume a dedicated project and grant access to one owner and one document.
+3. Deploy the website. On the device with the most complete data, open **Settings → Cloud sync**, sign in and tap **Sync now**. Wait for the last sync time before connecting another device.
+
+Sync includes custom drills, modified preset levels, collections and their run settings, countdown, goal, training totals and daily history. Bluetooth, remote controls and theme stay local. Sign-out keeps local training data.
+
+The app checks for local changes every 15 seconds while visible and idle between runs. It checks Firestore on startup, return to the foreground, reconnection and manual sync. Tap **Sync now** before switching devices. Incoming changes can reload the page. Disconnect the robot first.
+
+On a second device, **cloud** replaces local training data. Choose **merge** only for independent training histories because merging adds totals. Cancel if unsure. Resolve conflicting edits from Settings. A statistics reset can sync to other devices. Factory reset clears local sync settings and leaves the cloud copy intact.
+
+The sync snapshot is capped at 900,000 bytes. Run the local data tests with `node --test tests/*.mjs`.

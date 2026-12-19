@@ -2,7 +2,6 @@ import { currentDrills, userCustomDrills, levelFor, saveDrillsToStorage, saveCol
 import { SPIN_LIMITS, MAX_COLLECTIONS, MAX_DRILLS_PER_COLLECTION, MAX_BALLS, KEYS } from './constants.js';
 import { sendPacket, packBall, bleState } from './bluetooth.js';
 import { showToast, clamp, toggleBodyScroll, askText } from './utils.js';
-import { uploadDrill, SHARE_SERVER_HOST } from './cloud.js';
 import { startTestRun, startTestBall } from './runner.js';
 import { askDeleteDrill } from './ui.js';
 
@@ -648,104 +647,12 @@ window.handleTestCombo = () => {
     startTestRun(tempDrillData, isRandom);
 };
 
-// --- SHARE DRILL (upload to the server, get a 6-character code) ---
-let lastSharedCode = null;
-let lastSharedName = '';
-
-// Step 1: explain what happens and ask before uploading anything
-window.handleShareDrill = () => {
-    if (!editingDrillKey || !tempDrillData) return;
-    // Empty drills are useless to others (13% of all uploads so far were empty)
-    if (!tempDrillData.some(step => step.some(ball => ball[6] !== 0))) {
-        showToast("Add at least one active ball before sharing");
-        return;
-    }
-    const nameEl = document.getElementById('editor-drill-name');
-    document.getElementById('share-confirm-name').textContent = nameEl ? nameEl.textContent : 'Shared Drill';
-    const hostEl = document.getElementById('share-server-host');
-    if (hostEl) hostEl.textContent = SHARE_SERVER_HOST;
-    document.getElementById('share-confirm-modal').classList.add('open');
-};
-
-window.closeShareConfirm = () => {
-    document.getElementById('share-confirm-modal').classList.remove('open');
-};
-
-// Step 2: upload after the user confirmed, then show the code
-window.performShare = async () => {
-    if (!editingDrillKey || !tempDrillData) return;
-    const nameEl = document.getElementById('editor-drill-name');
-    const drillName = nameEl ? nameEl.textContent : 'Shared Drill';
-
-    const payload = {
-        name: drillName,
-        level: levelFor(editingDrillKey),
-        params: tempDrillData,
-        random: document.getElementById('chk-drill-random')?.checked || false
-    };
-
-    const btn = document.getElementById('btn-share-confirm');
-    const originalText = btn.textContent;
-    btn.textContent = 'Uploading...';
-    btn.disabled = true;
-
-    try {
-        const code = await uploadDrill(payload);
-        lastSharedCode = code;
-        lastSharedName = drillName;
-        window.closeShareConfirm();
-        document.getElementById('share-result-name').textContent = drillName;
-        document.getElementById('share-code').textContent = code;
-        // "Send..." only where the phone offers a share sheet
-        document.getElementById('btn-share-send').style.display = navigator.share ? 'flex' : 'none';
-        document.getElementById('share-result-modal').classList.add('open');
-    } catch (e) {
-        console.error("Share Error:", e);
-        showToast("Share failed. Check network.");
-    } finally {
-        btn.textContent = originalText;
-        btn.disabled = false;
-    }
-};
-
-window.closeShareResult = () => {
-    document.getElementById('share-result-modal').classList.remove('open');
-};
-
-window.copyShareCode = async () => {
-    if (!lastSharedCode) return;
-    try {
-        await navigator.clipboard.writeText(lastSharedCode);
-        showToast("Code copied");
-    } catch (e) {
-        // Clipboard can be blocked: the code is selectable, so the user can copy it by hand
-        showToast("Copy failed: press and hold the code");
-    }
-};
-
-window.sendShareCode = async () => {
-    if (!lastSharedCode || !navigator.share) return;
-    const appUrl = location.origin + location.pathname;
-    try {
-        await navigator.share({
-            title: 'Nova drill: ' + lastSharedName,
-            text: `Nova drill "${lastSharedName}", code: ${lastSharedCode}\n` +
-                  `In Nova Drill Control open Settings (⚙) → Import by code and enter the code.\n${appUrl}`
-        });
-    } catch (e) {
-        // Dismissing the share sheet is not an error
-    }
-};
-
 // Tapping the free space around a dialog closes it, like its X / Cancel button.
 // Only a tap that starts AND ends on the backdrop counts, so dragging a slider past the edge does not close it.
 // Not included on purpose: the name dialogs (typed text would be lost) and the running-drill screens.
 const BACKDROP_CLOSE = {
     'editor-modal': () => requestCloseEditor(),
     'unsaved-modal': () => window.closeUnsaved(),
-    'download-modal': () => window.closeDownloadModal(),
-    'share-confirm-modal': () => window.closeShareConfirm(),
-    'share-result-modal': () => window.closeShareResult(),
     'delete-collection-modal': () => window.closeDeleteCollection(),
     'delete-drill-modal': () => window.closeDeleteDrill(),
     'factory-reset-modal': () => window.closeFactoryReset(),

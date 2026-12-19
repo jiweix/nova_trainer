@@ -1445,3 +1445,14 @@ input, textarea, [contenteditable="true"], .share-code, .log-box {
     text-decoration: none;
     cursor: default;
 }
+
+#cloud-panel { padding: 14px; }
+#cloud-status { margin: 0 0 10px; font-size: .95rem; overflow-wrap: anywhere; }
+#cloud-panel [hidden] { display: none; }
+#cloud-login { display: grid; gap: 8px; }
+#cloud-login input {
+    width: 100%; min-width: 0; padding: 10px; font-size: 16px;
+    background: var(--bg); color: var(--text); border-radius: 10px; border: 1px solid var(--border);
+}
+#cloud-actions { display: flex; gap: 10px; }
+#cloud-last:not(:empty) { display: block; margin-top: 10px; color: var(--text-light); }

@@ -4,7 +4,7 @@
 //
 // Release routine: bump APP_VERSION (use the same number as the footer in index.html)
 // and add any NEW files to APP_SHELL. Editing existing files needs nothing else.
-const APP_VERSION = '3.1.4';
+const APP_VERSION = '8.8.9';
 const CACHE_NAME = 'nova-app-' + APP_VERSION;
 
 const APP_SHELL = [
@@ -26,6 +26,7 @@ const APP_SHELL = [
     './js/runner.js',
     './js/bluetooth.js',
     './js/cloud.js',
+    './js/sync-data.js',
     './js/utils.js',
     './js/remote.js',
     './js/stats.js',
@@ -62,7 +63,7 @@ self.addEventListener('fetch', event => {
     const request = event.request;
     const url = new URL(request.url);
 
-    // Only our own GET requests; everything else (e.g. cloud drill sharing) goes straight to the network
+    // Only our own GET requests; everything else (e.g. Firebase) goes straight to the network
     if (request.method !== 'GET' || url.origin !== self.location.origin) return;
 
     event.respondWith(

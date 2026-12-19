@@ -7,12 +7,6 @@ import {
     factoryReset,
     appStats,
     currentCollectionId,
-    userCustomDrills,
-    currentDrills,
-    saveDrillsToStorage,
-    saveCollections,
-    makeDrillKey,
-    selectedLevel,
     countdownSeconds,
     setCountdownSeconds,
     goalMinutes,
@@ -54,15 +48,15 @@ import {
     saveRunningTime
 } from './runner.js';
 
-import { downloadDrill } from './cloud.js';
+import { initSync } from './cloud.js';
 import { importCollectionsCsv, exportCollectionsCsv } from './csv.js';
-import { sanitizeSteps, cleanName } from './validate.js';
 
 // --- Initialization ---
 
 document.addEventListener('DOMContentLoaded', () => {
     initData();
     initScreens();
+    initSync();
     updateStatsUI();
     setupEventListeners();
     showGoalValue();
@@ -213,93 +207,4 @@ window.handleDrillClick = (key, btn, onEnd) => {
     document.querySelectorAll('.btn-drill').forEach(b => b.classList.remove('running'));
     btn.classList.add('running');
     startDrillSequence(key, onEnd);
-};
-
-// --- DOWNLOAD MODAL LOGIC (New) ---
-
-const IMPORT_TARGET = 'imported';   // drills imported with a share code always land here
-
-// 1. Open the Modal
-window.handleDownloadDialog = () => {
-    const codeInput = document.getElementById('dl-code');
-    if (codeInput) codeInput.value = '';
-
-    const modal = document.getElementById('download-modal');
-    if(modal) {
-        modal.classList.add('open');
-        setTimeout(() => { if(codeInput) codeInput.focus(); }, 100);
-    }
-};
-
-// 2. Close the Modal
-window.closeDownloadModal = () => {
-    const modal = document.getElementById('download-modal');
-    if(modal) modal.classList.remove('open');
-};
-
-// 4. Perform Download
-window.performDownload = async () => {
-    const codeInput = document.getElementById('dl-code');
-    if(!codeInput) return;
-    
-    const code = codeInput.value.trim().toUpperCase();
-
-    if (!/^[A-Z0-9]{6}$/.test(code)) {
-        showToast("Invalid code: 6 letters or digits");
-        return;
-    }
-
-    // Check capacity before calling server
-    // UPDATED LIMIT: 100
-    if (userCustomDrills[IMPORT_TARGET].length >= 100) {
-        showToast("Imported drills is full (Max 100) - delete some first");
-        return;
-    }
-
-    showToast("Searching...");
-
-    try {
-        const data = await downloadDrill(code);
-        if (!data) {
-            showToast("Code not found");
-            return;
-        }
-
-        // Shared data can be incomplete or come from older app versions: check and repair it
-        const steps = sanitizeSteps(data.params);
-        if (!steps) {
-            showToast("This shared drill is empty or invalid");
-            return;
-        }
-
-        let name = cleanName(data.name, 40) || 'Shared drill';
-        // Check for duplicates in the specific target category
-        const existingNames = userCustomDrills[IMPORT_TARGET].map(d => d.name);
-        if (existingNames.includes(name)) {
-            name = `${name} (Imp)`;
-        }
-
-        const newKey = makeDrillKey(name);
-
-        // Save Data
-        userCustomDrills[IMPORT_TARGET].push({ name: name, key: newKey });
-        
-        const newDrillObj = { 1: [], 2: [], 3: [], random: !!data.random };
-        newDrillObj[1] = steps; 
-        currentDrills[newKey] = newDrillObj;
-
-        saveCollections();
-        saveDrillsToStorage();
-
-        // UI Refresh
-        renderAll();
-        window.closeDownloadModal();
-
-        showToast("Imported to Imported drills");
-        window.goHomeFromSettings();
-
-    } catch (e) {
-        console.error(e);
-        showToast("Download Error");
-    }
 };
