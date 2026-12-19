@@ -160,7 +160,6 @@
         <div class="set-sec">Data</div>
         <div class="set-grp">
             <div class="set-item" onclick="window.openStats()">Statistics<span class="chev">›</span></div>
-            <div class="set-item" onclick="resetStats()">Reset statistics</div>
         </div>
 
         <div class="set-sec">App</div>
@@ -195,7 +194,8 @@
             <div class="stat-chart" id="st-chart"></div>
             <div class="stat-note" id="st-chart-note"></div>
         </div>
-        <div class="stat-foot">Only time when a drill is really running counts (no countdown, no pause). Weeks start on Monday. <b>Reset statistics</b> clears this history too.</div>
+        <div class="stat-foot">Training time excludes countdowns and pauses. Weeks start on Monday.</div>
+        <button type="button" class="stat-reset" onclick="window.resetStats()">Reset statistics</button>
     </div><!-- /screen-stats -->
 
 </div>

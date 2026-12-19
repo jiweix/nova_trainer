@@ -45,6 +45,7 @@ import {
     saveRunningTime
 } from './runner.js';
 
+import { renderStats } from './stats.js';
 import { initSync } from './cloud.js';
 import { exportCollectionsCsv } from './csv.js';
 
@@ -99,6 +100,7 @@ function setupEventListeners() {
     // --- ADDED: Listen for stats reset ---
     document.addEventListener('stats-updated', () => {
         updateStatsUI();
+        renderStats();
     });
     
     // --- Screen Wake Lock: re-acquire when the tab becomes visible again ---
