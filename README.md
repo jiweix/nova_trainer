@@ -32,7 +32,7 @@ Tap a drill to review its ball sequence, then choose **Start** or **Edit**. Adju
    },
    ```
 
-3. Add the exact drill key to the appropriate list in `CATEGORIES`. When deleting a drill, remove it from both places. Empty built-in collections are hidden.
+3. Add the exact drill key to the appropriate list in `CATEGORIES`. When deleting a drill, remove it from both places. Only Complex is built in. Basic and Combined and their preset edits are removed on load and cleaned from Firestore on sync. Custom copies are kept.
 
 | Setting | Values |
 | --- | --- |

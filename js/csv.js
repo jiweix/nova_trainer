@@ -17,6 +17,7 @@ import { sanitizeBall, sanitizeSteps, cleanName } from './validate.js';
 import { showToast, activeBalls } from './utils.js';
 
 const HEADER = "Collection;Ball;Name;Speed;Spin;Type;Height;Drop;BPM;Reps;Active;Scatter;Random";
+// Recognize retired built-ins in legacy exports so they are skipped instead of recreated as user collections.
 const NOVA_IDS = ['basic', 'combined', 'complex'];
 
 // What a CSV file can express about a drill (speed, spin, type, height, drop, BPM, reps, active, scatter).

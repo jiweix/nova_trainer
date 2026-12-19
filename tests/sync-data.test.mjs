@@ -55,3 +55,30 @@ test('snapshot round trip excludes device preferences and unrelated keys', () =>
     assert.throws(() => decodeSnapshot({...doc, payload: '{}'}));
     assert.throws(() => decodeSnapshot({...doc, version: 2}));
 });
+
+test('fresh installs and older snapshots retain only active built-ins and preserve personal data', () => {
+    const clean = emptyState();
+    assert.deepEqual(clean.collections.collections.map(c => c.id), ['complex', 'imported']);
+    clean.collections.collections.push({ id: 'mine', type: 'user', name: 'Combined', drills: [{key:'cust_copy'}] });
+    clean.drills.cust_copy = { 1: [[[1000, 2000, 18, 5, 30, 1]]] };
+    clean.drills['L-footwork'] = { 3: [[[2000, 1000, 18, 5, 30, 1]]] };
+    clean.stats.balls = 123;
+    clean.history['2026-12-18'] = 90;
+    const old = structuredClone(clean);
+    old.collections.collections.unshift(
+        { id: 'basic', type: 'nova', drills: [] },
+        { id: 'combined', type: 'nova', drills: [{key: 'loop(b)-drive(b)'}] }
+    );
+    old.drills['push(b)'] = {1: []};
+    old.drills['loop(b)-drive(b)'] = {2: []};
+    const map = new Map();
+    const storage = { getItem: k => map.get(k) ?? null, setItem: (k,v) => map.set(k,v), removeItem: k => map.delete(k) };
+    applyState(storage, old);
+    assert.deepEqual(readState(storage), clean);
+    const other = structuredClone(old);
+    other.stats.balls++;
+    other.drills['loop(b)-drive(b)'] = {3: []};
+    const merged = mergeStates(old, clean, other, fail);
+    assert.deepEqual(merged, {...clean, stats: {...clean.stats, balls: 124}});
+    assert.equal(old.collections.collections[0].id, 'basic');
+});

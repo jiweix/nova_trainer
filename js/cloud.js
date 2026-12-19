@@ -1,4 +1,4 @@
-import { readState, applyState, equal, emptyState, mergeStates, decodeSnapshot } from './sync-data.js';
+import { activeState, readState, applyState, equal, emptyState, mergeStates, decodeSnapshot } from './sync-data.js';
 import { isRunActive } from './runner.js';
 import { bleState } from './bluetooth.js';
 
@@ -92,9 +92,12 @@ async function sync(manual) {
         if (remote) {
             const data = decodeSnapshot(remote);
             if (equal(local, data)) return { revision: remote.revision, data };
-            if (remote.revision !== base?.revision) return { revision: remote.revision, data, incoming: true };
+            // A fresh device may differ only by retired presets. Never overwrite unrelated remote changes.
+            if (remote.revision !== base?.revision && !equal(local, activeState(data))) {
+                return { revision: remote.revision, data, incoming: true };
+            }
         }
-        const revision = (base?.revision ?? 0) + 1;
+        const revision = (remote?.revision ?? 0) + 1;
         tx.set(ref, { version: 1, revision, payload });
         return { revision, data: local };
     });
@@ -116,7 +119,7 @@ async function sync(manual) {
         try {
             if (!base && !equal(local, emptyState())) {
                 const choice = prompt('Cloud data already exists. Type merge to combine independent training totals, or cloud to replace this device’s synced data. Cancel to keep both unchanged.');
-                if (choice === 'cloud') merged = result.data;
+                if (choice === 'cloud') merged = activeState(result.data);
                 else if (choice !== 'merge') return pause('Sync cancelled. No data changed.');
             }
             merged ??= mergeStates(base?.data ?? emptyState(), local, result.data, resolve);

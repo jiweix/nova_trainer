@@ -1,7 +1,7 @@
 import { DEFAULT_DRILLS, CATEGORIES, KEYS, MAX_COLLECTIONS } from './constants.js';
 import { showToast } from './utils.js';
 import { clearHistory } from './stats.js';
-import { migrateV2ToV3, makeDefaultCollections, NOVA_COLLECTIONS, BANKS } from './migration.js';
+import { migrateV2ToV3, makeDefaultCollections, removeRetiredPresets, NOVA_COLLECTIONS, BANKS } from './migration.js';
 
 // v3 data: runs once, before anything reads the nova3_* keys below.
 migrateV2ToV3(localStorage);
@@ -101,19 +101,25 @@ export function initData() {
         catch (e) { console.error('Damaged data in ' + key, e); return null; }
     };
     // Saved edits take precedence, while newly added built-ins remain available.
-    const savedDrills = parseSaved(KEYS.drills) || parseSaved(KEYS.defaults);
+    const savedDrills = parseSaved(KEYS.drills) || parseSaved(KEYS.defaults) || {};
+    const savedCollections = loadCollections();
+    const previousCount = Object.keys(savedDrills).length;
+    collections = removeRetiredPresets(savedCollections, savedDrills);
     currentDrills = JSON.parse(JSON.stringify(DEFAULT_DRILLS));
-    for (const [key, saved] of Object.entries(savedDrills || {})) {
+    for (const [key, saved] of Object.entries(savedDrills)) {
         currentDrills[key] = DEFAULT_DRILLS[key] ? { ...currentDrills[key], ...saved } : saved;
     }
     normalizeDrills();
     // Older versions stored every preset. Keep ambiguous differences until explicitly reset.
-    if (Object.keys(savedDrills || {}).some(key => DEFAULT_DRILLS[key])) {
+    if (previousCount !== Object.keys(savedDrills).length || Object.keys(savedDrills).some(key => DEFAULT_DRILLS[key])) {
         try { saveDrillsToStorage(); }
         catch (error) { console.warn('Could not compact saved drills', error); }
     }
 
-    collections = loadCollections();
+    if (collections.length !== savedCollections.length) {
+        try { localStorage.setItem(KEYS.collections, JSON.stringify({ v: 1, collections })); }
+        catch (error) { console.warn('Could not save updated collections', error); }
+    }
     // Keep saved order for remaining built-ins and append newly added drills.
     for (const col of collections) {
         if (col.type !== 'nova') continue;

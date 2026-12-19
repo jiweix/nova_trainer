@@ -3,11 +3,39 @@
 // so the v2 apps (nova / testnova) on the same origin keep working untouched.
 import { CATEGORIES, KEYS, MAX_DRILLS_PER_COLLECTION } from './constants.js';
 
-export const NOVA_COLLECTIONS = [
-    { id: 'complex', name: 'Complex' },
-    { id: 'combined', name: 'Combined' },
-    { id: 'basic', name: 'Basic' }
-];
+export const NOVA_COLLECTIONS = Object.keys(CATEGORIES).map(id => ({
+    id, name: id.charAt(0).toUpperCase() + id.slice(1)
+}));
+
+// Older snapshots can contain preset overrides even if their collection is already empty.
+const retiredKeys = new Set([
+    "push(b)", "push(f)", "drive(b)", "drive(f)", "loop(b)", "loop(f)",
+    "loop(b)-drive(b)",
+    "loop(f)-drive(f)",
+    "drive(f)-drive(b)",
+    "push(f)-drive(f)",
+    "push(b)-loop(b)",
+    "loop(f)-drive(b)",
+    "push(f)-loop(b)",
+    "drive(f)-drive(f)",
+    "push(b)-loop(f)",
+    "push(f)-loop(f)",
+    "loop(f)-loop(f)",
+    "loop(b)-drive(f)"
+]);
+for (const keys of Object.values(CATEGORIES)) {
+    for (const key of keys) retiredKeys.delete(key);
+}
+
+// Operate only on built-ins. User-created copies have their own keys and may share names.
+export function removeRetiredPresets(collections, drills) {
+    const retained = collections.filter(col => col.type !== 'nova' || Object.hasOwn(CATEGORIES, col.id));
+    const copies = new Set(retained.filter(col => col.type !== 'nova').flatMap(col => col.drills.map(d => d.key)));
+    for (const key of retiredKeys) {
+        if (!copies.has(key)) delete drills[key];
+    }
+    return retained;
+}
 
 export const BANKS = [
     { id: 'custom-a', name: 'Custom A' },
