@@ -159,7 +159,7 @@ window.saveDrillChanges = saveDrillChanges;
 window.togglePause = togglePause;
 window.stopRun = stopRun;
 
-window.handleDrillClick = (key, btn, onEnd) => {
+window.handleDrillClick = (key, btn, onEnd, mirror) => {
     if (!bleState.isConnected) {
         showToast("Not connected - connect on the home screen");
         return;
@@ -167,5 +167,5 @@ window.handleDrillClick = (key, btn, onEnd) => {
     commitRunInputs();   // empty or invalid Count / Time / Pause fields are corrected before the start
     document.querySelectorAll('.btn-drill').forEach(b => b.classList.remove('running'));
     btn.classList.add('running');
-    startDrillSequence(key, onEnd);
+    startDrillSequence(key, onEnd, mirror);
 };

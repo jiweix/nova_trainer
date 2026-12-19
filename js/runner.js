@@ -2,7 +2,7 @@ import { KEYS, MAX_BALLS } from './constants.js';
 import { currentDrills, selectedLevel, levelFor, runMode, appStats, setLastPlayed, countdownSeconds,
          currentCollectionId, getCollectionSettings } from './state.js';
 import { sendPacket, packBall, bleState } from './bluetooth.js';
-import { log, showToast, clamp, toggleBodyScroll } from './utils.js';
+import { log, showToast, clamp, toggleBodyScroll, mirroredSteps } from './utils.js';
 import { updateStatsUI, updateLastPlayedHighlight } from './ui.js';
 import { addTrainingSeconds } from './stats.js';
 
@@ -139,7 +139,7 @@ const ui = {
 
 let onRunEnd = null;
 
-export function startDrillSequence(drillName, onEnd) {
+export function startDrillSequence(drillName, onEnd, mirror = false) {
     const rawParams = currentDrills[drillName] ? currentDrills[drillName][levelFor(drillName)] : null;
     if(!rawParams) {
          log("Drill data not found: " + drillName);
@@ -164,7 +164,7 @@ export function startDrillSequence(drillName, onEnd) {
     }
     
     onRunEnd = onEnd;
-    activeDrillParams = executableSteps;
+    activeDrillParams = mirror ? mirroredSteps(executableSteps) : executableSteps;
     // Random order only makes sense with 2 or more balls (also for drills saved before this rule)
     activeDrillRandom = !!currentDrills[drillName].random && executableSteps.length > 1;
     isTestMode = false;

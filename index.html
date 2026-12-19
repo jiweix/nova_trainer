@@ -213,6 +213,10 @@
                 <div class="modal-close" onclick="window.requestCloseEditor()">×</div>
             </div>
             <div class="header-actions">
+                <button type="button" id="mirror-drill" title="Reverse left and right for every ball in this level">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M8 6v12H2zM16 6v12h6z"/></svg>
+                    Mirror drill
+                </button>
                 <label class="random-toggle-container">
                     <span class="toggle-label">Random</span>
                     <input type="checkbox" id="chk-drill-random">
@@ -284,6 +288,10 @@
             <button id="detail-more" aria-label="Increase target">+</button>
         </div>
     </div>
+    <label class="detail-mirror">
+        <input type="checkbox" id="detail-mirror"> Mirror drill
+        <small>Playback only</small>
+    </label>
     <div id="detail-status" role="status"></div>
     <div id="detail-summary"></div>
     <button id="restore-preset" hidden>Restore latest preset</button>

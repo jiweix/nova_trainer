@@ -684,7 +684,6 @@ input[type="number"]:disabled { opacity: 0.5; cursor: not-allowed; color: var(--
 }
 
 /* Adjustments for buttons inside new layout */
-.btn-header-share { margin-right: 0; } 
 .random-toggle-container { margin-right: 0; }
 
 .modal-close { font-size: 1.5rem; color: var(--text-light); cursor: pointer; line-height: 1; }
@@ -808,57 +807,89 @@ input[type="number"]:disabled { opacity: 0.5; cursor: not-allowed; color: var(--
     display: block; 
 }
 
-/* --- GRID & INPUT STYLES (Replaced Sliders) --- */
-
-.editor-grid { 
-    display: grid; 
-    grid-template-columns: 1fr 1fr 1fr; 
-    gap: 8px; 
-    margin-bottom: 10px;
+/* Ball settings: keep each pair of controls within reach on narrow phones. */
+.editor-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin-bottom: 12px;
 }
-
-.editor-field { 
-    display: flex; 
-    flex-direction: column; 
+.editor-field {
     background: var(--surface);
     border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 4px;
+    border-radius: 12px;
+    padding: 3px;
 }
-
-.field-header { 
-    display: flex; 
-    justify-content: space-between; 
-    align-items: center; 
-    margin-bottom: 2px;
+.editor-field:focus-within { border-color: var(--primary); }
+.field-header, .field-controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+.field-header {
+    padding-left: 5px;
+    min-height: 32px;
+    font-size: .8rem;
+    font-weight: 700;
+}
+.field-header small {
     padding: 0 4px;
+    color: var(--text-light);
+    font-weight: 500;
+    font-size: .7rem;
+    white-space: nowrap;
 }
-
-.field-header label { 
-    font-size: 0.6rem; 
-    color: var(--text-light); 
-    font-weight: 700; 
-    text-transform: uppercase;
+.editor-field button {
+    flex: none;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    border: none;
+    border-radius: 9px;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 21px;
+    font-weight: 600;
+    cursor: pointer;
+    touch-action: manipulation;
 }
-
-.field-header .range-hint { 
-    font-size: 0.5rem; 
-    color: #b2bec3; 
+.field-header button {
+    width: 36px;
+    height: 30px;
+    background: var(--primary-dim);
+    font-size: 18px;
 }
-
-/* Fast Input Styling */
-.editor-field input { 
+.editor-field button:disabled { opacity: .32; cursor: default; }
+.editor-field button:active:not(:disabled) { background: var(--primary-dim); }
+.editor-field input {
+    min-width: 0;
+    width: 100%;
+    height: 40px;
     border: none;
     background: transparent;
-    font-size: 0.95rem; 
-    color: var(--text); 
-    font-weight: 700; 
-    text-align: center; 
-    width: 100%; 
-    padding: 4px 0;
-    -moz-appearance: textfield; 
+    color: var(--text);
+    font-size: 17px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+    padding: 0;
 }
-.editor-field input:focus { outline: none; color: var(--primary); }
+.editor-field input:focus { outline: none; background: var(--primary-dim); }
+.editor-field.backspin input { color: var(--danger); }
+.scatter-field {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+}
+@media (max-width: 370px) {
+    .field-controls button { width: 34px; }
+    .field-header { font-size: .75rem; padding-left: 2px; }
+    .field-header small { font-size: .65rem; }
+    .field-header button { width: 30px; }
+    .editor-grid { gap: 5px; }
+    #editor-modal .option-card { padding: 6px; }
+}
 
 /* Spin Toggle Row */
 .spin-row {
@@ -938,8 +969,9 @@ input[type="number"]:disabled { opacity: 0.5; cursor: not-allowed; color: var(--
 .btn-act-del:hover { opacity: 0.8; }
 .btn-act-del:disabled { opacity: 0.3; cursor: not-allowed; }
 
-/* Share Button */
-.btn-header-share {
+/* Drill editor actions */
+#mirror-drill {
+    min-height: 38px;
     background: transparent;
     border: 1.5px solid var(--primary);
     color: var(--primary);
@@ -956,9 +988,8 @@ input[type="number"]:disabled { opacity: 0.5; cursor: not-allowed; color: var(--
     transition: background 0.2s, opacity 0.2s;
     flex-shrink: 0;
 }
-.btn-header-share:hover { background: var(--primary-dim); }
-.btn-header-share:disabled { opacity: 0.5; cursor: wait; }
-.btn-header-share svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+#mirror-drill:is(:hover, :active) { background: var(--primary-dim); }
+#mirror-drill svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
 /* --- SHARE DIALOGS --- */
 .share-body { display:flex; flex-direction:column; gap:12px; padding-top:10px; text-align:center; color:var(--text); }
@@ -1237,8 +1268,17 @@ input, textarea, [contenteditable="true"], .share-code {
 
 /* Drill editor with many balls: keep clear space above and below the window */
 #editor-modal { padding: 16px 0; box-sizing: border-box; }
-/* max-height counts the content only: subtract the padding (24 + 20) as well */
-#editor-modal .modal { max-height: calc(100vh - 32px - 44px); max-height: calc(100dvh - 32px - 44px); padding-top: 24px; }
+#editor-modal .modal {
+    box-sizing: border-box;
+    width: min(96%, 440px);
+    max-width: none;
+    max-height: 100%;
+    padding: 16px 12px;
+}
+#editor-body { min-height: 0; padding-right: 0; overscroll-behavior: contain; }
+#editor-modal .modal-footer { margin-top: 10px; }
+#editor-modal .btn-modal { min-width: 0; padding-inline: 4px; }
+#editor-modal .modal-header { gap: 6px; margin-bottom: 10px; padding-bottom: 8px; }
 #save-as-modal .modal { max-height: calc(100dvh - max(16px, 7vh) - 16px - 40px); }
 
 /* A closed dialog must never catch taps (an inline pointer-events on the editor title used to leak through) */
@@ -1383,6 +1423,16 @@ input, textarea, [contenteditable="true"], .share-code {
 #drill-details .modal-close { background: transparent; border: none; }
 .detail-actions { display: flex; gap: 10px; }
 #detail-start { background: var(--primary-dim); }
+.detail-mirror {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-height: 44px;
+    margin-top: 6px;
+    cursor: pointer;
+}
+.detail-mirror input { width: 21px; height: 21px; accent-color: var(--primary); margin: 0; }
+.detail-mirror small { margin-left: auto; color: var(--text-light); }
 #detail-status:not(:empty) { margin-top: 12px; color: var(--danger); }
 #detail-summary { margin: 16px 0 8px; font-weight: 600; }
 #detail-balls { overscroll-behavior: contain; padding: 0; }

@@ -26,7 +26,7 @@ import { currentActiveSeconds } from './runner.js';
 import { startDrag, endDrag, dragOverItem } from './reorder.js';
 import { DEFAULT_DRILLS, KEYS } from './constants.js';
 import { bleState } from './bluetooth.js';
-import { showToast, formatDuration, askText, playGoalChime, activeBalls } from './utils.js'; 
+import { showToast, formatDuration, askText, playGoalChime, activeBalls, mirroredSteps } from './utils.js';
 import { openEditor } from './editor.js';
 import { makeSwipeable } from './swipe.js';
 
@@ -155,27 +155,14 @@ function showDrillDetails(key, label, btn) {
         showToast('Latest preset restored');
     };
 
-    list.replaceChildren();
-    steps.forEach((variants, index) => {
-        const row = document.createElement('div');
-        row.className = 'detail-step';
-        const title = document.createElement('strong');
-        title.textContent = 'Ball ' + (index + 1) + (variants[0][6] === 0 ? ' · Off' : '');
-        row.append(title);
-        variants.forEach((ball, i) => {
-            const [top, bottom, height, drop, freq, reps, , speed, spin, type, scatter] = ball;
-            const settings = speed == null ? reverseCalculate(top, bottom) : { speed, spin, type };
-            const variant = document.createElement('div');
-            const prefix = variants.length > 1 ? 'Variant ' + (i + 1) + ' · ' : '';
-            const rotation = settings.type === 'top' ? 'Topspin' : 'Backspin';
-            const spread = scatter ? ' ± ' + scatter : '';
-            variant.textContent = prefix + rotation + ' ' + settings.spin + ' · Speed ' + settings.speed
-                + ' · ' + Math.round(30 + freq * 0.6) + ' BPM'
-                + '\nHeight ' + height + ' · Drop ' + drop + spread + ' · Reps ' + reps;
-            row.append(variant);
-        });
-        list.append(row);
-    });
+    const mirror = document.getElementById('detail-mirror');
+    mirror.checked = false;
+    mirror.onchange = () => {
+        const scrollTop = list.scrollTop;
+        renderDetailBalls(list, mirror.checked ? mirroredSteps(steps) : steps);
+        list.scrollTop = scrollTop;
+    };
+    renderDetailBalls(list, steps);
 
     dialog.querySelector('.modal-close').onclick = () => dialog.close();
     dialog.onclick = event => {
@@ -198,10 +185,34 @@ function showDrillDetails(key, label, btn) {
         dialog.close();
         window.handleDrillClick(key, btn, () => {
             if (btn.isConnected && !dialog.open) dialog.showModal();
-        });
+        }, mirror.checked);
     };
     dialog.showModal();
     list.scrollTop = 0;
+}
+
+function renderDetailBalls(list, steps) {
+    list.replaceChildren();
+    steps.forEach((variants, index) => {
+        const row = document.createElement('div');
+        row.className = 'detail-step';
+        const title = document.createElement('strong');
+        title.textContent = 'Ball ' + (index + 1) + (variants[0][6] === 0 ? ' · Off' : '');
+        row.append(title);
+        variants.forEach((ball, i) => {
+            const [top, bottom, height, drop, freq, reps, , speed, spin, type, scatter] = ball;
+            const settings = speed == null ? reverseCalculate(top, bottom) : { speed, spin, type };
+            const variant = document.createElement('div');
+            const prefix = variants.length > 1 ? 'Variant ' + (i + 1) + ' · ' : '';
+            const rotation = settings.type === 'top' ? 'Topspin' : 'Backspin';
+            const spread = scatter ? ' ± ' + scatter : '';
+            variant.textContent = prefix + rotation + ' ' + settings.spin + ' · Speed ' + settings.speed
+                + ' · ' + Math.round(30 + freq * 0.6) + ' BPM'
+                + '\nHeight ' + height + ' · Drop ' + drop + spread + ' · Reps ' + reps;
+            row.append(variant);
+        });
+        list.append(row);
+    });
 }
 
 function createButton(container, key, label, allowSort, category) {

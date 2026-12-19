@@ -1,3 +1,12 @@
+// Mirror a copy so playback never edits a preset or a saved custom drill.
+export function mirroredSteps(steps) {
+    return steps.map(variants => variants.map(ball => {
+        const copy = [...ball];
+        copy[3] = -ball[3] || 0;
+        return copy;
+    }));
+}
+
 let toastTimer = null;
 
 export function log(msg) {

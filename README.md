@@ -14,7 +14,13 @@ Open [localhost:8000](http://localhost:8000) in Chrome or Edge. You can edit dri
 
 ## Customize drills
 
-Tap a drill to review its ball sequence, then choose **Start** or **Edit**. Adjust **Repeats** or **Time (s)** in the preview to update the collection’s run settings. When a run ends, tap **Start** again to repeat it. Long-press a drill to edit directly. To change the built-in defaults, edit [js/constants.js](js/constants.js).
+Tap a drill to review its ball sequence, then choose **Start** or **Edit**. Adjust **Repeats** or **Time (s)** in the preview to update the collection’s run settings. When a run ends, tap **Start** again to repeat it. Long-press a drill to edit directly. Tap or hold **− / +** to adjust a value, or tap the number to type it. Use **±** to reverse the sign of Height or Drop. Negative Drop aims left and positive Drop aims right.
+
+Check **Mirror drill** before starting to swap left and right for playback. The preview updates immediately. The checkbox stays set for a restart and clears when you reopen a drill.
+
+To keep a mirrored version, choose **Edit → Mirror drill**, then **Save** to update the current level or **Save As** to keep a separate copy.
+
+To change the built-in defaults, edit [js/constants.js](js/constants.js).
 
 1. Define a ball preset. The suffixes in `PUSH_B_1` mean backhand and level 1. Use `F` for forehand and `M` for middle.
 

@@ -1,7 +1,7 @@
 import { currentDrills, userCustomDrills, levelFor, saveDrillsToStorage, saveCollections, collections, currentCollectionId, getCollection, findUserDrill, makeDrillKey, createCollection, validateCollectionName, COLLECTION_NAME_MAX, calculateRPMs, reverseCalculate } from './state.js';
 import { SPIN_LIMITS, MAX_DRILLS_PER_COLLECTION, MAX_BALLS } from './constants.js';
 import { sendPacket, packBall, bleState } from './bluetooth.js';
-import { showToast, clamp, toggleBodyScroll, askText } from './utils.js';
+import { showToast, clamp, toggleBodyScroll, askText, mirroredSteps } from './utils.js';
 import { startTestRun } from './runner.js';
 import { askDeleteDrill } from './ui.js';
 
@@ -35,7 +35,9 @@ export function openEditor(key) {
         btnDel.style.opacity = key.startsWith('cust_') ? '1' : '0.5';
     }
 
-    document.getElementById('editor-modal').classList.add('open');
+    editor.classList.add('open');
+    document.getElementById('editor-body').scrollTop = 0;
+    fitEditor();
     toggleBodyScroll(true);
 }
 
@@ -111,7 +113,165 @@ export function saveDrillChanges() {
     document.dispatchEvent(new CustomEvent('drills-updated'));
 }
 
-// Speed / spin <-> motor RPM: calculateRPMs and reverseCalculate come from state.js (one copy for the whole app)
+// Let taps, keyboard activation and screen readers use click. A hold replaces that click.
+function bindStepper(button, adjust) {
+    let timer, repeated = false;
+    function stop() {
+        clearTimeout(timer);
+        window.removeEventListener('blur', stop);
+    }
+    function repeat() {
+        if (button.disabled || !button.isConnected || !editor.classList.contains('open')) return stop();
+        repeated = true;
+        adjust();
+        timer = setTimeout(repeat, 110);
+    }
+    button.onpointerdown = event => {
+        if (event.button !== 0 || !event.isPrimary) return;
+        stop();
+        repeated = false;
+        timer = setTimeout(repeat, 450);
+        window.addEventListener('blur', stop);
+    };
+    button.onpointerup = button.onpointercancel = button.onpointerleave = button.onlostpointercapture = stop;
+    button.onclick = event => {
+        if (!repeated || event.detail === 0) adjust();
+        repeated = false;
+    };
+}
+
+// Keep the user's partial input (including a lone minus) until they finish typing.
+function numberField(name, initial, min, max, step, onValue) {
+    const field = document.createElement('div');
+    field.className = 'editor-field';
+    field.innerHTML = `
+        <div class="field-header">
+            <span>${name}</span>
+            <small></small>
+            ${min < 0 ? `<button type="button" aria-label="Reverse ${name} sign">±</button>` : ''}
+        </div>
+        <div class="field-controls">
+            <button type="button" aria-label="Decrease ${name}">−</button>
+            <input type="text" inputmode="${step === 1 ? 'numeric' : 'decimal'}" enterkeyhint="done"
+                   autocomplete="off" aria-label="${name}">
+            <button type="button" aria-label="Increase ${name}">+</button>
+        </div>`;
+    const input = field.querySelector('input');
+    const minus = input.previousElementSibling;
+    const plus = input.nextElementSibling;
+    const sign = field.querySelector('.field-header button');
+    let value = initial;
+
+    function paint() {
+        input.value = value;
+        field.querySelector('small').textContent = name === 'Drop' ? '−L / +R' : `${min}…${max}`;
+        minus.disabled = value <= min;
+        plus.disabled = value >= max;
+    }
+
+    function set(next) {
+        const rounded = Math.round(next / step) * step;
+        const limited = clamp(rounded, min, max);
+        if (value !== limited) {
+            value = limited;
+            onValue(value);
+        }
+        paint();
+    }
+
+    function commit() {
+        const raw = input.value.trim().replace('−', '-').replace(',', '.');
+        if (/^[+-]?(?:\d+\.?\d*|\.\d+)$/.test(raw)) set(Number(raw));
+        else paint();
+    }
+
+    function adjust(direction) {
+        commit();
+        set(value + direction * step);
+    }
+
+    input.onchange = commit;
+    input.onblur = commit;
+    input.onfocus = () => input.select();
+    input.onkeydown = event => {
+        if (event.key === 'Enter') input.blur();
+        if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
+            event.preventDefault();
+            adjust(event.key === 'ArrowUp' ? 1 : -1);
+        }
+    };
+    bindStepper(minus, () => adjust(-1));
+    bindStepper(plus, () => adjust(1));
+    if (sign) sign.onclick = () => { commit(); set(-value); };
+    paint();
+    return {
+        field,
+        limit(nextMax) {
+            max = nextMax;
+            set(value);
+        }
+    };
+}
+
+function ballFields(ball, single) {
+    const grid = document.createElement('div');
+    grid.className = 'editor-grid';
+
+    function updateMotors() {
+        const rpm = calculateRPMs(ball[7], ball[8], ball[9]);
+        ball[0] = rpm.top;
+        ball[1] = rpm.bot;
+    }
+
+    const spin = numberField('Spin', ball[8], 0, SPIN_LIMITS[ball[7]] ?? 10, 0.5, value => {
+        ball[8] = value;
+        updateMotors();
+    });
+    if (ball[9] === 'back') spin.field.classList.add('backspin');
+    const speed = numberField('Speed', ball[7], 0, 10, 0.5, value => {
+        ball[7] = value;
+        spin.limit(SPIN_LIMITS[value] ?? 10);
+        updateMotors();
+    });
+
+    const scatter = single && numberField('Scatter', ball[10] || 0, 0, 10 - Math.abs(ball[3]), 0.5,
+        value => { ball[10] = value; });
+    const drop = numberField('Drop', ball[3], -10, 10, 0.5, value => {
+        ball[3] = value;
+        if (scatter) scatter.limit(10 - Math.abs(value));
+    });
+    const height = numberField('Height', ball[2], -50, 100, 1, value => { ball[2] = value; });
+    const bpm = numberField('BPM', Math.round(30 + ball[4] * 0.6), 30, 90, 1,
+        value => { ball[4] = (value - 30) / 0.6; });
+    const reps = numberField('Reps', ball[5], 1, 200, 1, value => { ball[5] = value; });
+    grid.append(speed.field, spin.field, height.field, drop.field, bpm.field, reps.field);
+    if (scatter) {
+        scatter.field.classList.add('scatter-field');
+        grid.append(scatter.field);
+    }
+    return grid;
+}
+
+// On iOS the keyboard resizes and may pan the visual viewport independently of the page.
+const editor = document.getElementById('editor-modal');
+function fitEditor() {
+    if (!editor.classList.contains('open')) return;
+    const viewport = window.visualViewport;
+    editor.style.height = (viewport?.height ?? window.innerHeight) + 'px';
+    editor.style.top = (viewport?.offsetTop ?? 0) + 'px';
+    const field = document.activeElement.closest('#editor-body .editor-field');
+    if (!field) return;
+    const body = document.getElementById('editor-body');
+    const bounds = body.getBoundingClientRect();
+    const rect = field.getBoundingClientRect();
+    if (rect.bottom > bounds.bottom - 6 || rect.top < bounds.top + 6) {
+        body.scrollTop += rect.top - bounds.top - (bounds.height - rect.height) / 2;
+    }
+}
+editor.addEventListener('focusin', () => requestAnimationFrame(fitEditor));
+window.visualViewport?.addEventListener('resize', fitEditor);
+window.visualViewport?.addEventListener('scroll', fitEditor);
+window.addEventListener('resize', fitEditor);
 
 // --- RENDER EDITOR ---
 
@@ -153,23 +313,6 @@ function renderEditor() {
         
         const isSingle = stepOptions.length === 1;
         
-        // --- SCATTER LOGIC ---
-        const currentDrop = stepOptions[0][3];
-        const currentScatter = stepOptions[0][10] || 0; 
-        const maxScatter = 10 - Math.abs(currentDrop); 
-
-        const scatterHtml = isSingle ? `
-            <div style="display:flex; align-items:center; gap:5px; margin-left:auto; margin-right:10px;">
-                <div class="editor-field" style="flex-direction:row; align-items:center; gap:6px; padding:2px 6px; background:var(--bg); border:1px solid var(--border);">
-                    <label style="font-size:0.6rem; color:var(--text-light); font-weight:800; text-transform:uppercase;">Scatter</label>
-                    <input type="number" inputmode="decimal" 
-                           value="${currentScatter}" 
-                           step="0.5" min="0" max="${maxScatter}"
-                           style="width:40px; text-align:center; font-weight:bold; color:var(--primary); font-size:0.9rem;"
-                           onchange="window.handleScatterChange(${stepIndex}, this.value)">
-                </div>
-            </div>` : '';
-
         // Duplicate/Next Step Button (Header)
         const plusBtn = `
             <button class="btn-add-opt" title="Duplicate Ball" onclick="window.handleAddSequenceStep(${stepIndex})" ${tempDrillData.length >= MAX_BALLS ? 'disabled' : ''}>
@@ -186,7 +329,6 @@ function renderEditor() {
                     <div class="ball-toggle ${isActive ? 'active' : ''}" onclick="window.handleToggleBallActive(${stepIndex})">
                         <div class="toggle-switch"></div>
                     </div>
-                    ${scatterHtml}
                 </div>
                 ${plusBtn}
             </div>`;
@@ -199,18 +341,7 @@ function renderEditor() {
                 ballParams[9] = rev.type;
             }
 
-            const speed = ballParams[7];
-            const spin = ballParams[8];
             const type = ballParams[9];
-            const currentMaxSpin = SPIN_LIMITS[speed.toString()] ?? 10;
-            
-            // --- UPDATED: Backspin Visual Logic (Red Input Field) ---
-            const spinStyle = type === 'back' ? 'background:var(--danger); color:#fff; border-radius:4px;' : '';
-            // -------------------------------------
-            
-            // BPM Calculation: 30 + (Percent * 0.6)
-            const bpmValue = Math.round(30 + (ballParams[4] * 0.6));
-
             const optDiv = document.createElement('div');
             optDiv.className = 'option-card';
 
@@ -229,42 +360,6 @@ function renderEditor() {
                 </div>`;
             // ---------------------------------------------------------------------
 
-            // NOTE: 'Drop' and 'Speed' use onchange to prevent re-rendering while typing negative numbers or clearing input
-            const inputsHtml = `
-                <div class="editor-grid">
-                    <div class="editor-field">
-                        <div class="field-header"><label>Speed</label><span class="range-hint">0-10</span></div>
-                        <input type="number" inputmode="decimal" id="inp-speed-${stepIndex}-${optIndex}" value="${speed}" step="0.5" min="0" max="10"
-                            onchange="window.handleEditorInput(${stepIndex}, ${optIndex}, 7, this.value)">
-                    </div>
-                    <div class="editor-field">
-                        <div class="field-header"><label>Spin</label><span class="range-hint" id="lbl-spin-${stepIndex}-${optIndex}">Max ${currentMaxSpin}</span></div>
-                        <input type="number" inputmode="decimal" id="inp-spin-${stepIndex}-${optIndex}" value="${spin}" step="0.5" min="0" max="${currentMaxSpin}"
-                            style="${spinStyle}"
-                            oninput="window.handleEditorInput(${stepIndex}, ${optIndex}, 8, this.value)">
-                    </div>
-                    <div class="editor-field">
-                        <div class="field-header"><label>Height</label><span class="range-hint">-50/100</span></div>
-                        <input type="number" inputmode="decimal" value="${ballParams[2]}" step="1" min="-50" max="100"
-                            oninput="window.handleEditorInput(${stepIndex}, ${optIndex}, 2, this.value)">
-                    </div>
-                    <div class="editor-field">
-                        <div class="field-header"><label>Drop</label><span class="range-hint">&minus;L/+R</span></div>
-                        <input type="number" inputmode="decimal" value="${ballParams[3]}" step="0.5" min="-10" max="10"
-                            onchange="window.handleEditorInput(${stepIndex}, ${optIndex}, 3, this.value)">
-                    </div>
-                    <div class="editor-field">
-                        <div class="field-header"><label>BPM</label><span class="range-hint">30-90</span></div>
-                        <input type="number" inputmode="decimal" value="${bpmValue}" step="1" min="30" max="90"
-                            oninput="window.handleEditorInput(${stepIndex}, ${optIndex}, 4, this.value)">
-                    </div>
-                    <div class="editor-field">
-                        <div class="field-header"><label>Reps</label><span class="range-hint">#</span></div>
-                        <input type="number" inputmode="decimal" value="${ballParams[5]}" step="1" min="1" max="100"
-                            oninput="window.handleEditorInput(${stepIndex}, ${optIndex}, 5, this.value)">
-                    </div>
-                </div>`;
-
             const isLastBall = tempDrillData.length === 1 && stepOptions.length === 1;
             
             const actionsHtml = `
@@ -281,7 +376,8 @@ function renderEditor() {
             `;
             
             const label = stepOptions.length > 1 ? `<span class="option-label">Variant ${optIndex + 1}</span>` : '';
-            optDiv.innerHTML = label + toggleHtml + inputsHtml + actionsHtml;
+            optDiv.innerHTML = label + toggleHtml + actionsHtml;
+            optDiv.querySelector('.card-actions').before(ballFields(ballParams, isSingle));
             groupDiv.appendChild(optDiv);
         });
         modalBody.appendChild(groupDiv);
@@ -318,62 +414,16 @@ function renderEditor() {
 
 // --- HANDLERS ---
 
-window.handleScatterChange = (stepIdx, value) => {
+document.getElementById('mirror-drill').onclick = () => {
     if (!tempDrillData) return;
-    const ball = tempDrillData[stepIdx][0]; // Scatter applies to the first ball (group level)
-    
-    let val = parseFloat(value);
-    if(isNaN(val)) val = 0;
-    
-    const currentDrop = Math.abs(ball[3]);
-    if (val + currentDrop > 10) {
-        val = 10 - currentDrop;
-        showToast(`Limit is ${val} for this Drop position`);
-    }
-    
-    ball[10] = clamp(val, 0, 10);
+    // Commit any typed value before reflecting the draft about the table center.
+    const body = document.getElementById('editor-body');
+    body.querySelector('input:focus')?.blur();
+    const scrollTop = body.scrollTop;
+    tempDrillData = mirroredSteps(tempDrillData);
     renderEditor();
-};
-
-window.handleEditorInput = (stepIdx, optIdx, paramIdx, value) => {
-    if (!tempDrillData) return;
-    const ball = tempDrillData[stepIdx][optIdx];
-    let val = parseFloat(value);
-    if(isNaN(val)) val = 0;
-
-    if (paramIdx === 4) {
-        let percent = (val - 30) / 0.6;
-        ball[paramIdx] = clamp(percent, 0, 100);
-    } 
-    else if (paramIdx === 3) {
-        val = clamp(val, -10, 10);
-        ball[paramIdx] = val;
-        
-        const currentScatter = ball[10] || 0;
-        if (Math.abs(val) + currentScatter > 10) {
-            ball[10] = 10 - Math.abs(val);
-        }
-        renderEditor(); 
-        return; 
-    } 
-    else {
-        ball[paramIdx] = val;
-    }
-
-    if (paramIdx === 7) { 
-        const maxAllowed = SPIN_LIMITS[val.toString()] ?? 10;
-        if (ball[8] > maxAllowed) ball[8] = maxAllowed;
-        
-        const spinInput = document.getElementById(`inp-spin-${stepIdx}-${optIdx}`);
-        const spinLabel = document.getElementById(`lbl-spin-${stepIdx}-${optIdx}`);
-        if (spinInput) { spinInput.max = maxAllowed; spinInput.value = ball[8]; }
-        if (spinLabel) spinLabel.textContent = `Max ${maxAllowed}`;
-    }
-
-    if (paramIdx === 7 || paramIdx === 8) {
-        const res = calculateRPMs(ball[7], ball[8], ball[9]);
-        ball[0] = res.top; ball[1] = res.bot;
-    }
+    body.scrollTop = scrollTop;
+    showToast('Drill mirrored. Tap Mirror drill again to reverse.');
 };
 
 window.handleTypeToggle = (stepIdx, optIdx, newType) => {
@@ -404,12 +454,15 @@ window.handleAddSequenceStep = (sourceStepIndex) => {
     const fullStepClone = JSON.parse(JSON.stringify(tempDrillData[sourceStepIndex]));
     tempDrillData.splice(sourceStepIndex + 1, 0, fullStepClone);
     renderEditor();
+    editor.querySelectorAll('.ball-group')[sourceStepIndex + 1].scrollIntoView({ block: 'start' });
 };
 
 window.handleAddVariant = (stepIndex, sourceOptIndex) => {
     const baseConfig = JSON.parse(JSON.stringify(tempDrillData[stepIndex][sourceOptIndex]));
     tempDrillData[stepIndex].push(baseConfig);
     renderEditor();
+    const group = editor.querySelectorAll('.ball-group')[stepIndex];
+    group.lastElementChild.scrollIntoView({ block: 'nearest' });
 };
 
 window.handleDeleteBall = (stepIdx, optIdx) => {
