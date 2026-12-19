@@ -54,9 +54,11 @@ export function reverseCalculate(top, bot) {
     return { speed: Math.round(speedRaw * 2) / 2, spin: Math.round(spinRaw * 2) / 2, type: type };
 }
 
+export const DEFAULT_HEIGHT = 18;
+
 // Speed and spin use half steps from 0 to 10. See SPIN_LIMITS above.
 // Truncate fractional RPMs to preserve the original presets. The editor rounds them.
-function ball({ speed, spin, type, height = 18, drop, bpm, reps = 1 }) {
+function ball({ speed, spin, type, height = DEFAULT_HEIGHT, drop, bpm, reps = 1 }) {
     const { top, bot } = calculateRPMs(speed, spin, type, Math.trunc);
     return [top, bot, height, drop, (bpm - 30) / 0.6, reps];
 }

@@ -1,5 +1,5 @@
 import { currentDrills, userCustomDrills, levelFor, saveDrillsToStorage, saveCollections, collections, currentCollectionId, getCollection, findUserDrill, makeDrillKey, createCollection, validateCollectionName, COLLECTION_NAME_MAX, calculateRPMs, reverseCalculate } from './state.js';
-import { SPIN_LIMITS, MAX_DRILLS_PER_COLLECTION, MAX_BALLS } from './constants.js';
+import { SPIN_LIMITS, MAX_DRILLS_PER_COLLECTION, MAX_BALLS, DEFAULT_HEIGHT } from './constants.js';
 import { sendPacket, packBall, bleState } from './bluetooth.js';
 import { showToast, clamp, toggleBodyScroll, askText, mirroredSteps } from './utils.js';
 import { startTestRun } from './runner.js';
@@ -23,7 +23,7 @@ export function openEditor(key) {
         tempDrillData = JSON.parse(JSON.stringify(currentDrills[key][levelFor(key)]));
     } else {
         const def = calculateRPMs(5, 2, 'top');
-        tempDrillData = [[[def.top, def.bot, 50, 0, 50, 1, 1, 5, 2, 'top']]];
+        tempDrillData = [[[def.top, def.bot, DEFAULT_HEIGHT, 0, 50, 1, 1, 5, 2, 'top']]];
     }
 
     renderEditor();

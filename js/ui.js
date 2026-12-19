@@ -24,7 +24,7 @@ import {
 } from './state.js';
 import { currentActiveSeconds } from './runner.js';
 import { startDrag, endDrag, dragOverItem } from './reorder.js';
-import { DEFAULT_DRILLS, KEYS } from './constants.js';
+import { DEFAULT_DRILLS, KEYS, DEFAULT_HEIGHT } from './constants.js';
 import { bleState } from './bluetooth.js';
 import { showToast, formatDuration, askText, playGoalChime, activeBalls, mirroredSteps } from './utils.js';
 import { openEditor } from './editor.js';
@@ -50,7 +50,7 @@ window.handleCreateNewDrill = async (collectionId) => {
     list.push({ name: newName, key: newKey });
 
     currentDrills[newKey] = { 
-        1: [[[4123, 2233, 50, 0, 50, 1, 1, 5, 2, 'top']]], 
+        1: [[[4123, 2233, DEFAULT_HEIGHT, 0, 50, 1, 1, 5, 2, 'top']]],
         2: [], 
         3: [],
         random: false 
