@@ -1,3 +1,4 @@
+import { placementMap, placementTargets } from './placement.js';
 import { 
     currentDrills, 
     userCustomDrills, 
@@ -193,6 +194,12 @@ function showDrillDetails(key, label, btn) {
 
 function renderDetailBalls(list, steps) {
     list.replaceChildren();
+    const targets = placementTargets(steps);
+    if (targets.length) {
+        const map = placementMap();
+        map.draw(targets);
+        list.append(map.panel);
+    }
     steps.forEach((variants, index) => {
         const row = document.createElement('div');
         row.className = 'detail-step';

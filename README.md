@@ -16,6 +16,10 @@ Open [localhost:8000](http://localhost:8000) in Chrome or Edge. You can edit dri
 
 Tap a drill to review its ball sequence, then choose **Start** or **Edit**. Adjust **Repeats** or **Time (s)** in the preview to update the collection’s run settings. When a run ends, tap **Start** again to repeat it. Long-press a drill to edit directly. Tap or hold **− / +** to adjust a value, or tap the number to type it. Use **±** to reverse the sign of Height or Drop. Negative Drop aims left and positive Drop aims right.
 
+The table shows horizontal aim from the player’s side. Blue means topspin, red means backspin, and yellow bars show scatter. Numbers match the drill steps. For example, **2.1** is the first variant of ball 2. Rows separate overlapping targets and do not predict landing depth.
+
+In the editor, tap **Placement** on a ball, then tap the table to set Drop in 0.5 increments.
+
 Check **Mirror drill** before starting to swap left and right for playback. The preview updates immediately. The checkbox stays set for a restart and clears when you reopen a drill.
 
 To keep a mirrored version, choose **Edit → Mirror drill**, then **Save** to update the current level or **Save As** to keep a separate copy.

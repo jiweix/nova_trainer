@@ -1,3 +1,4 @@
+import { placementMap, placementTargets } from './placement.js';
 import { currentDrills, userCustomDrills, levelFor, saveDrillsToStorage, saveCollections, collections, currentCollectionId, getCollection, findUserDrill, makeDrillKey, createCollection, validateCollectionName, COLLECTION_NAME_MAX, calculateRPMs, reverseCalculate } from './state.js';
 import { SPIN_LIMITS, MAX_DRILLS_PER_COLLECTION, MAX_BALLS, DEFAULT_HEIGHT } from './constants.js';
 import { sendPacket, packBall, bleState } from './bluetooth.js';
@@ -145,11 +146,9 @@ function numberField(name, initial, min, max, step, onValue) {
     const field = document.createElement('div');
     field.className = 'editor-field';
     field.innerHTML = `
-        <div class="field-header">
-            <span>${name}</span>
-            <small></small>
-            ${min < 0 ? `<button type="button" aria-label="Reverse ${name} sign">±</button>` : ''}
-        </div>
+        ${min < 0
+            ? `<button type="button" class="field-sign" aria-label="Reverse ${name} sign">${name} ±</button>`
+            : `<span class="field-name">${name}</span>`}
         <div class="field-controls">
             <button type="button" aria-label="Decrease ${name}">−</button>
             <input type="text" inputmode="${step === 1 ? 'numeric' : 'decimal'}" enterkeyhint="done"
@@ -159,12 +158,13 @@ function numberField(name, initial, min, max, step, onValue) {
     const input = field.querySelector('input');
     const minus = input.previousElementSibling;
     const plus = input.nextElementSibling;
-    const sign = field.querySelector('.field-header button');
+    const sign = field.querySelector('.field-sign');
     let value = initial;
 
     function paint() {
         input.value = value;
-        field.querySelector('small').textContent = name === 'Drop' ? '−L / +R' : `${min}…${max}`;
+        input.title = name === 'Drop' ? '−10 (left) to +10 (right)' : `${min} to ${max}`;
+        input.setAttribute('aria-description', input.title);
         minus.disabled = value <= min;
         plus.disabled = value >= max;
     }
@@ -205,7 +205,7 @@ function numberField(name, initial, min, max, step, onValue) {
     if (sign) sign.onclick = () => { commit(); set(-value); };
     paint();
     return {
-        field,
+        field, set,
         limit(nextMax) {
             max = nextMax;
             set(value);
@@ -213,7 +213,9 @@ function numberField(name, initial, min, max, step, onValue) {
     };
 }
 
-function ballFields(ball, single) {
+const openMaps = new WeakSet();
+
+function ballFields(ball, single, number, toggle) {
     const grid = document.createElement('div');
     grid.className = 'editor-grid';
 
@@ -234,11 +236,22 @@ function ballFields(ball, single) {
         updateMotors();
     });
 
+    let map;
+    function refreshMap() {
+        if (!map || map.panel.hidden) return;
+        // The editor previews just this ball, including when it is switched off.
+        const preview = [...ball];
+        preview[6] = 1;
+        if (!single) preview[10] = 0;
+        map.draw(placementTargets([[preview]], number));
+    }
+
     const scatter = single && numberField('Scatter', ball[10] || 0, 0, 10 - Math.abs(ball[3]), 0.5,
-        value => { ball[10] = value; });
+        value => { ball[10] = value; refreshMap(); });
     const drop = numberField('Drop', ball[3], -10, 10, 0.5, value => {
         ball[3] = value;
         if (scatter) scatter.limit(10 - Math.abs(value));
+        refreshMap();
     });
     const height = numberField('Height', ball[2], -50, 100, 1, value => { ball[2] = value; });
     const bpm = numberField('BPM', Math.round(30 + ball[4] * 0.6), 30, 90, 1,
@@ -249,6 +262,23 @@ function ballFields(ball, single) {
         scatter.field.classList.add('scatter-field');
         grid.append(scatter.field);
     }
+    function showMap(open) {
+        toggle.setAttribute('aria-expanded', String(open));
+        if (open && !map) {
+            map = placementMap(drop.set);
+            grid.prepend(map.panel);
+        }
+        if (map) map.panel.hidden = !open;
+        if (open) {
+            openMaps.add(ball);
+            refreshMap();
+        } else openMaps.delete(ball);
+    }
+    toggle.onclick = () => {
+        showMap(!openMaps.has(ball));
+        if (openMaps.has(ball)) map.panel.scrollIntoView({ block: 'nearest' });
+    };
+    showMap(openMaps.has(ball));
     return grid;
 }
 
@@ -348,7 +378,7 @@ function renderEditor() {
             // --- UPDATED: Swap Colors for Top/Back Toggle (Top=Blue, Back=Red) ---
             const toggleHtml = `
                 <div class="spin-row">
-                    <span class="spin-label">Rotation:</span>
+                    <button type="button" class="placement-toggle">Placement</button>
                     <div class="spin-capsule">
                         <div class="sc-opt ${type === 'top' ? 'active' : ''}" 
                              style="${type === 'top' ? 'background:#0984e3' : ''}"
@@ -377,7 +407,7 @@ function renderEditor() {
             
             const label = stepOptions.length > 1 ? `<span class="option-label">Variant ${optIndex + 1}</span>` : '';
             optDiv.innerHTML = label + toggleHtml + actionsHtml;
-            optDiv.querySelector('.card-actions').before(ballFields(ballParams, isSingle));
+            optDiv.querySelector('.card-actions').before(ballFields(ballParams, isSingle, stepIndex + 1, optDiv.querySelector('.placement-toggle')));
             groupDiv.appendChild(optDiv);
         });
         modalBody.appendChild(groupDiv);
@@ -420,7 +450,11 @@ document.getElementById('mirror-drill').onclick = () => {
     const body = document.getElementById('editor-body');
     body.querySelector('input:focus')?.blur();
     const scrollTop = body.scrollTop;
-    tempDrillData = mirroredSteps(tempDrillData);
+    const mirrored = mirroredSteps(tempDrillData);
+    tempDrillData.forEach((step, i) => step.forEach((ball, j) => {
+        if (openMaps.has(ball)) openMaps.add(mirrored[i][j]);
+    }));
+    tempDrillData = mirrored;
     renderEditor();
     body.scrollTop = scrollTop;
     showToast('Drill mirrored. Tap Mirror drill again to reverse.');
