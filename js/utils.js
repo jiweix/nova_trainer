@@ -2,17 +2,6 @@ let toastTimer = null;
 
 export function log(msg) {
     const t = new Date().toLocaleTimeString().split(' ')[0];
-    const logBox = document.getElementById('log');
-    if (logBox) {
-        // Limit log size to 50 lines to prevent mobile lag
-        if (logBox.children.length > 50) {
-            logBox.removeChild(logBox.firstChild);
-        }
-        const line = document.createElement('div');
-        line.textContent = `[${t}] ${msg}`;
-        logBox.appendChild(line);
-        logBox.scrollTop = logBox.scrollHeight;
-    }
     console.log(`[${t}] ${msg}`);
 }
 

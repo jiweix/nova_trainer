@@ -1,6 +1,6 @@
 // Firestore stores one versioned JSON snapshot. Only these local values leave the device.
 import { KEYS } from './constants.js';
-import { makeDefaultCollections, removeRetiredPresets } from './migration.js';
+import { makeDefaultCollections, migrateCollections } from './migration.js';
 
 export const emptyState = () => ({
     drills: {}, collections: { v: 1, collections: makeDefaultCollections() },
@@ -10,7 +10,7 @@ export const emptyState = () => ({
 // Keep the raw cloud revision as the baseline until the cleaned snapshot is committed.
 export function activeState(data) {
     const drills = { ...data.drills };
-    const collections = removeRetiredPresets(data.collections.collections, drills);
+    const collections = migrateCollections(data.collections.collections, drills);
     return { ...data, drills, collections: { ...data.collections, collections } };
 }
 

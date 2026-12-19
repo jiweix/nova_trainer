@@ -44,7 +44,6 @@
 
     <div class="section-row">
         <div class="section-label">Drill collections</div>
-        <div class="section-count" id="collection-count"></div>
     </div>
 
     <div id="collection-list" class="collection-list"></div>
@@ -137,12 +136,6 @@
             <small id="cloud-last"></small>
         </div>
 
-        <div class="set-sec">Import &amp; backup</div>
-        <div class="set-grp">
-            <div class="set-item" onclick="document.getElementById('csv-input').click()">Import from CSV<span class="chev">›</span></div>
-            <div class="set-item" onclick="exportCustomDrills()">Backup to CSV<span class="chev">›</span></div>
-        </div>
-
         <div class="set-sec">Theme</div>
         <div class="set-grp"><div class="swatches">
             <button class="swatch" data-theme-name="standard" style="background:#ff6b4a" onclick="setTheme('standard')">Standard</button>
@@ -163,25 +156,11 @@
             <div class="set-item"><div>Session goal (min)<div class="set-sub">Tone when reached. 0 = no goal</div></div>
                 <input id="goal-input" class="goal-input" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" placeholder="0" autocomplete="off" enterkeyhint="done" aria-label="Session goal in minutes" oninput="window.goalTyped(this)" onblur="window.goalDone()">
             </div>
-            <div class="set-item" onclick="window.toggleRemote()"><div>Remote button (experimental)<div class="set-sub">Game controller: pause or resume</div></div><span class="switch" id="switch-remote"></span></div>
-            <div class="set-item" onclick="window.toggleTestReps()"><div>Test ball with reps<div class="set-sub">Off: Test ball plays 1 ball. On: as many balls as the ball's Reps.</div></div><span class="switch" id="switch-testreps"></span></div>
-            <div class="set-item" onclick="window.toggleDebugLog()">Debug log <span class="switch" id="switch-debug"></span></div>
         </div>
-        <div class="remote-card" id="remote-card" hidden>
-            <div class="remote-state"><span class="remote-dot" id="remote-dot"></span><span id="remote-title">No controller found</span></div>
-            <div class="set-sub" id="remote-name"></div>
-            <div class="remote-rows">
-                <div><b>1 press</b><span>Pause, or resume</span></div>
-                <div><b>In the countdown</b><span>Skip it</span></div>
-            </div>
-            <div class="set-sub">Any button works. Nothing happens when no drill is running. The page has to stay open and in front.</div>
-        </div>
-
         <div class="set-sec">Data</div>
         <div class="set-grp">
             <div class="set-item" onclick="window.openStats()">Statistics<span class="chev">›</span></div>
             <div class="set-item" onclick="resetStats()">Reset statistics</div>
-            <div class="set-item set-danger" onclick="factoryReset()">Factory reset</div>
         </div>
 
         <div class="set-sec">App</div>
@@ -219,8 +198,6 @@
         <div class="stat-foot">Only time when a drill is really running counts (no countdown, no pause). Weeks start on Monday. <b>Reset statistics</b> clears this history too.</div>
     </div><!-- /screen-stats -->
 
-    <input type="file" id="csv-input" accept=".csv,.txt,text/csv,text/plain,text/comma-separated-values,application/csv,application/vnd.ms-excel,application/octet-stream" style="display:none" onchange="handleCSVUpload(event)">
-    <div id="log" class="log-box"></div>
 </div>
 
 <div id="toast">Notification</div>
@@ -354,24 +331,6 @@
     </div>
 </div>
 
-<div id="factory-reset-modal" class="modal-overlay">
-    <div class="modal" style="height:auto; width:90%; max-width:360px;">
-        <div class="modal-header">
-            <div class="modal-title">Factory reset?</div>
-            <div class="modal-close" onclick="window.closeFactoryReset()">×</div>
-        </div>
-        <div class="modal-body share-body">
-            <p>This will delete <b>all your own collections and drills</b>, reset the order and settings of the Nova collections, and reset the statistics.</p>
-            <p>Tip: use <i>Backup to CSV</i> first if you want to keep your drills.</p>
-            <p><b>This cannot be undone.</b> Are you sure?</p>
-        </div>
-        <div class="modal-footer">
-            <button class="btn-modal btn-save-as" onclick="window.closeFactoryReset()">Cancel</button>
-            <button class="btn-modal btn-delete-confirm" onclick="window.performFactoryReset()">Reset everything</button>
-        </div>
-    </div>
-</div>
-
 <div id="delete-collection-modal" class="modal-overlay">
     <div class="modal" style="height:auto; width:90%; max-width:360px;">
         <div class="modal-header">
@@ -456,7 +415,7 @@
                 <b>Safety:</b> use at your own risk. Always check the robot's position and settings before you start a drill.
                 The developer accepts no responsibility for damage or injury of any kind.
             </p>
-            <a href="https://github.com/olanga/nova" target="_blank" 
+            <a href="https://github.com/jiweix/nova_trainer" target="_blank" 
                style="color:var(--primary); font-weight:700; text-decoration:none; padding:10px 20px; border:2px solid var(--primary); border-radius:12px; transition:0.2s;">
                View on GitHub
             </a>

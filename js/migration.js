@@ -27,9 +27,18 @@ for (const keys of Object.values(CATEGORIES)) {
     for (const key of keys) retiredKeys.delete(key);
 }
 
-// Operate only on built-ins. User-created copies have their own keys and may share names.
-export function removeRetiredPresets(collections, drills) {
-    const retained = collections.filter(col => col.type !== 'nova' || Object.hasOwn(CATEGORIES, col.id));
+// Retire built-ins by ID and type, never by display name.
+export function migrateCollections(collections, drills) {
+    const retained = collections.flatMap(col => {
+        if (col.type === 'nova' && !Object.hasOwn(CATEGORIES, col.id)) return [];
+        if (col.type !== 'imported') return [col];
+        if (!col.drills.length) return [];
+        // Preserve previous imports as an ordinary, editable collection.
+        const names = new Set(collections.map(c => c.name?.toLowerCase()));
+        let name = 'Saved drills';
+        for (let i = 2; names.has(name.toLowerCase()); i++) name = 'Saved drills ' + i;
+        return [{ ...col, type: 'user', name }];
+    });
     const copies = new Set(retained.filter(col => col.type !== 'nova').flatMap(col => col.drills.map(d => d.key)));
     for (const key of retiredKeys) {
         if (!copies.has(key)) delete drills[key];
@@ -44,12 +53,10 @@ export const BANKS = [
 ];
 
 export function makeDefaultCollections() {
-    const list = NOVA_COLLECTIONS.map(c => ({
+    return NOVA_COLLECTIONS.map(c => ({
         id: c.id, name: c.name, type: 'nova',
         drills: CATEGORIES[c.id].map(key => ({ key }))
     }));
-    list.push({ id: 'imported', name: 'Imported drills', type: 'imported', drills: [] });
-    return list;
 }
 
 // v3 custom drills have a single version. A v2 custom drill could hold data in several

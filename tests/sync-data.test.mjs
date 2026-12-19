@@ -58,7 +58,7 @@ test('snapshot round trip excludes device preferences and unrelated keys', () =>
 
 test('fresh installs and older snapshots retain only active built-ins and preserve personal data', () => {
     const clean = emptyState();
-    assert.deepEqual(clean.collections.collections.map(c => c.id), ['complex', 'imported']);
+    assert.deepEqual(clean.collections.collections.map(c => c.id), ['complex']);
     clean.collections.collections.push({ id: 'mine', type: 'user', name: 'Combined', drills: [{key:'cust_copy'}] });
     clean.drills.cust_copy = { 1: [[[1000, 2000, 18, 5, 30, 1]]] };
     clean.drills['L-footwork'] = { 3: [[[2000, 1000, 18, 5, 30, 1]]] };
@@ -81,4 +81,21 @@ test('fresh installs and older snapshots retain only active built-ins and preser
     const merged = mergeStates(old, clean, other, fail);
     assert.deepEqual(merged, {...clean, stats: {...clean.stats, balls: 124}});
     assert.equal(old.collections.collections[0].id, 'basic');
+});
+
+test('legacy Imported drills disappears unless it contains drills worth keeping', () => {
+    const clean = emptyState();
+    const old = structuredClone(clean);
+    const imported = { id: 'imported', type: 'imported', name: 'Imported drills', drills: [] };
+    old.collections.collections.push(imported);
+    assert.deepEqual(mergeStates(old, clean, old, fail), clean);
+
+    imported.drills.push({ key: 'cust_saved', name: 'Footwork' });
+    old.drills.cust_saved = { 1: [[[1000, 2000, 18, 5, 30, 1]]] };
+    old.collections.collections.push({ id: 'mine', type: 'user', name: 'Saved drills', drills: [] });
+    const migrated = mergeStates(clean, clean, old, fail);
+    assert.deepEqual(migrated.collections.collections[1], { ...imported, type: 'user', name: 'Saved drills 2' });
+    assert.deepEqual(migrated.drills, old.drills);
+    assert.equal(imported.type, 'imported');
+    assert.deepEqual(mergeStates(old, migrated, old, fail), migrated);
 });

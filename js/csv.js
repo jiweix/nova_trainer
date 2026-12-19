@@ -8,7 +8,7 @@
 //   and the last three columns are optional
 // Import only ADDS: new collections are created, drills are added to existing collections
 // (never deleted or overwritten), Nova drill details are updated.
-import { MAX_COLLECTIONS, MAX_DRILLS_PER_COLLECTION, MAX_BALLS } from './constants.js';
+import { MAX_DRILLS_PER_COLLECTION, MAX_BALLS } from './constants.js';
 import {
     collections, userCustomDrills, drillOrder, currentDrills, getCollection, collectionDrills,
     createCollection, makeDrillKey, saveCollections, saveDrillsToStorage, calculateRPMs, formatNameForKey
@@ -110,10 +110,9 @@ export function importCollectionsCsv(csvText) {
                 return;
             }
 
-            // own collections / Imported drills: find by name or create
+            // User collections: find by name or create
             let col = collections.find(c => c.type !== 'nova' && c.name.toLowerCase() === set.name.toLowerCase());
             if (!col) {
-                if (collections.length >= MAX_COLLECTIONS) { r.noCollection++; return; }
                 const res = createCollection(set.name);
                 if (res.error) { r.noCollection++; return; }
                 col = res.collection;
@@ -144,7 +143,7 @@ export function importCollectionsCsv(csvText) {
             if (r.same) why.push(`${r.same} Nova drill${r.same === 1 ? '' : 's'} unchanged`);
             if (r.dup) why.push(`${r.dup} already there`);
             if (r.full) why.push(`${r.full} collection full`);
-            if (r.noCollection) why.push(`${r.noCollection} no room for new collection`);
+            if (r.noCollection) why.push(`${r.noCollection} could not create collection`);
             if (r.unknownNova) why.push(`${r.unknownNova} unknown Nova drill`);
             if (r.bad) why.push(`${r.bad} invalid`);
             showToast(`Nothing changed\n${why.join(', ')}`);
@@ -158,7 +157,7 @@ export function importCollectionsCsv(csvText) {
             const why = [];
             if (r.dup) why.push(`${r.dup} already there`);
             if (r.full) why.push(`${r.full} collection full`);
-            if (r.noCollection) why.push(`${r.noCollection} no room for new collection`);
+            if (r.noCollection) why.push(`${r.noCollection} could not create collection`);
             if (r.unknownNova) why.push(`${r.unknownNova} unknown Nova drill`);
             if (r.bad) why.push(`${r.bad} invalid`);
             msg += `\nSkipped ${skipped}: ${why.join(', ')}`;

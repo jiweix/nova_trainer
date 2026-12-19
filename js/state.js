@@ -1,12 +1,12 @@
-import { DEFAULT_DRILLS, CATEGORIES, KEYS, MAX_COLLECTIONS } from './constants.js';
+import { DEFAULT_DRILLS, CATEGORIES, KEYS } from './constants.js';
 import { showToast } from './utils.js';
 import { clearHistory } from './stats.js';
-import { migrateV2ToV3, makeDefaultCollections, removeRetiredPresets, NOVA_COLLECTIONS, BANKS } from './migration.js';
+import { migrateV2ToV3, makeDefaultCollections, migrateCollections, NOVA_COLLECTIONS, BANKS } from './migration.js';
 
 // v3 data: runs once, before anything reads the nova3_* keys below.
 migrateV2ToV3(localStorage);
 
-// Canonical v3 model: ordered list of collections {id, name, type: nova|imported|user, drills:[{key, name?}]}.
+// Canonical v3 model: ordered list of collections {id, name, type: nova|user, drills:[{key, name?}]}.
 // userCustomDrills / drillOrder below are compatibility views the current UI still uses;
 // they are written back into `collections` by saveCollections().
 export let collections = [];
@@ -104,7 +104,7 @@ export function initData() {
     const savedDrills = parseSaved(KEYS.drills) || parseSaved(KEYS.defaults) || {};
     const savedCollections = loadCollections();
     const previousCount = Object.keys(savedDrills).length;
-    collections = removeRetiredPresets(savedCollections, savedDrills);
+    collections = migrateCollections(savedCollections, savedDrills);
     currentDrills = JSON.parse(JSON.stringify(DEFAULT_DRILLS));
     for (const [key, saved] of Object.entries(savedDrills)) {
         currentDrills[key] = DEFAULT_DRILLS[key] ? { ...currentDrills[key], ...saved } : saved;
@@ -116,7 +116,7 @@ export function initData() {
         catch (error) { console.warn('Could not compact saved drills', error); }
     }
 
-    if (collections.length !== savedCollections.length) {
+    if (collections.length !== savedCollections.length || savedCollections.some(c => c.type === 'imported')) {
         try { localStorage.setItem(KEYS.collections, JSON.stringify({ v: 1, collections })); }
         catch (error) { console.warn('Could not save updated collections', error); }
     }
@@ -216,7 +216,7 @@ export function reorderCollections(ids) {
     return true;
 }
 
-// Own collections only (Nova collections and Imported drills keep their names)
+// Own collections only (Nova collections keep their names)
 export function renameCollection(id, name) {
     const col = getCollection(id);
     if (!col || col.type !== 'user') return { error: "This collection cannot be renamed" };
@@ -254,7 +254,6 @@ export function deleteCollection(id) {
 // Returns { collection } or { error }
 export function createCollection(name) {
     name = (name || '').trim();
-    if (collections.length >= MAX_COLLECTIONS) return { error: `Maximum ${MAX_COLLECTIONS} collections reached` };
     const err = validateCollectionName(name);
     if (err) return { error: err };
     const col = { id: 'c' + Date.now().toString(36) + Math.floor(Math.random() * 1000), name, type: 'user', drills: [] };
@@ -338,14 +337,6 @@ export function saveDrillOrder() {
     saveCollections();
 }
 
-export function factoryReset() {
-    // The warning dialog is shown before this is called (window.factoryReset in main.js).
-    // Only v3 data is removed (v2 keys on the same origin are not ours to touch).
-    // The 'migrated' flag stays so v2 data is not imported again.
-    Object.keys(localStorage).filter(k => k.startsWith('nova3_') && k !== KEYS.migrated)
-        .forEach(k => localStorage.removeItem(k));
-    location.reload();
-}
 export function resetStats() {
     // The warning dialog is shown before this is called (window.resetStats in main.js).
     appStats.balls = 0; appStats.drills = 0; appStats.seconds = 0;

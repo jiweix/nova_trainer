@@ -5,13 +5,11 @@ import {
     getCollectionSettings, saveCollectionSettings, setLevel, setMode, createCollection,
     renameCollection, deleteCollection, reorderCollections, validateCollectionName, COLLECTION_NAME_MAX
 } from './state.js';
-import { MAX_COLLECTIONS, KEYS } from './constants.js';
 import { countdownSeconds } from './state.js';
 import { renderDrillButtons, updateDrillButtonStates, markActiveTheme } from './ui.js';
 import { isRunActive } from './runner.js';
 import { showToast, askText } from './utils.js';
 import { makeSwipeable } from './swipe.js';
-import { updateRemoteUI } from './remote.js';
 import { renderStats } from './stats.js';
 
 const $ = (id) => document.getElementById(id);
@@ -86,16 +84,9 @@ export function renderHome() {
 
         list.appendChild(row);
     });
-
-    const counter = $('collection-count');
-    if (counter) counter.textContent = `${collections.length} of ${MAX_COLLECTIONS}`;
 }
 
 window.handleNewCollection = async () => {
-    if (collections.length >= MAX_COLLECTIONS) {
-        showToast(`Maximum ${MAX_COLLECTIONS} collections reached`);
-        return;
-    }
     const name = await askText({ title: 'New collection', max: COLLECTION_NAME_MAX, ok: 'Create', validate: (t) => validateCollectionName(t) });
     if (name === null) return;
     const res = createCollection(name);
@@ -201,11 +192,6 @@ window.performDeleteCollection = () => {
 export function openSettings(push = true) {
     $('settings-version').textContent = document.querySelector('#screen-home .app-version').textContent;
     $('countdown-value').textContent = countdownSeconds;
-    $('switch-debug').classList.toggle('on', $('log').style.display === 'block');
-    updateRemoteUI();
-    let testReps = false;
-    try { testReps = localStorage.getItem(KEYS.testReps) === '1'; } catch (e) { /* off */ }
-    $('switch-testreps').classList.toggle('on', testReps);
     markActiveTheme();
     show('settings');
     if (push) history.pushState({ settings: true }, '');

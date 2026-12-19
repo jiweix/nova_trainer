@@ -1,10 +1,8 @@
-import { KEYS } from './constants.js';
 import { 
     initData, 
     setLevel, 
     setMode, 
     resetStats, 
-    factoryReset,
     appStats,
     currentCollectionId,
     countdownSeconds,
@@ -36,7 +34,6 @@ import {
 } from './ui.js';
 
 import { showToast, unlockAudio } from './utils.js';
-import { remoteIsOn, setRemoteOn, initRemote } from './remote.js';
 import { initScreens, renderAll, chooseLevel, chooseMode, commitRunInputs } from './screens.js';
 
 import { 
@@ -49,7 +46,7 @@ import {
 } from './runner.js';
 
 import { initSync } from './cloud.js';
-import { importCollectionsCsv, exportCollectionsCsv } from './csv.js';
+import { exportCollectionsCsv } from './csv.js';
 
 // --- Initialization ---
 
@@ -60,7 +57,6 @@ document.addEventListener('DOMContentLoaded', () => {
     updateStatsUI();
     setupEventListeners();
     showGoalValue();
-    initRemote();
     // Goal field: Enter / Done closes the keyboard, and so does a tap anywhere else
     const goalInput = document.getElementById('goal-input');
     goalInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') goalInput.blur(); });
@@ -124,24 +120,6 @@ function setupEventListeners() {
 // --- Window Binding for HTML Compatibility ---
 
 
-// Show or hide the on-page debug log (useful for Bluetooth problems on phones)
-window.toggleDebugLog = () => {
-    const box = document.getElementById('log');
-    if (box) box.style.display = (box.style.display === 'block') ? 'none' : 'block';
-    const sw = document.getElementById('switch-debug');
-    if (sw) sw.classList.toggle('on', !!box && box.style.display === 'block');
-};
-
-// Remote button (game controller), experimental
-window.toggleRemote = () => setRemoteOn(!remoteIsOn());
-
-// Test ball with reps: off = Test ball plays 1 ball, on = as many as the ball's Reps
-window.toggleTestReps = () => {
-    let on = false;
-    try { on = localStorage.getItem(KEYS.testReps) !== '1'; localStorage.setItem(KEYS.testReps, on ? '1' : '0'); } catch (e) { /* not saved */ }
-    document.getElementById('switch-testreps').classList.toggle('on', on);
-};
-
 // Countdown before a drill starts: - / + buttons on the Settings screen (0 - 5 s)
 window.stepCountdown = (delta) => {
     const v = setCountdownSeconds((countdownSeconds || 0) + delta);
@@ -170,26 +148,7 @@ window.setMode = (mode) => chooseMode(mode);
 window.resetStats = () => document.getElementById('reset-stats-modal').classList.add('open');
 window.closeResetStats = () => document.getElementById('reset-stats-modal').classList.remove('open');
 window.performResetStats = () => { window.closeResetStats(); resetStats(); };
-window.factoryReset = () => document.getElementById('factory-reset-modal').classList.add('open');
-window.closeFactoryReset = () => document.getElementById('factory-reset-modal').classList.remove('open');
-window.performFactoryReset = () => { window.closeFactoryReset(); factoryReset(); };
-window.exportCustomDrills = () => exportCollectionsCsv();
 window.handleShareCollection = () => { if (currentCollectionId) exportCollectionsCsv(currentCollectionId); };
-
-window.handleCSVUpload = (event) => {
-    const file = event.target.files[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = function(e) { 
-        const success = importCollectionsCsv(e.target.result);
-        if (success) {
-            renderAll();
-            window.goHomeFromSettings();   // show the result on the home screen
-        }
-    };
-    reader.readAsText(file);
-    event.target.value = '';
-};
 
 window.openEditor = openEditor;
 window.closeEditor = closeEditor;
