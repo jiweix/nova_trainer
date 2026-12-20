@@ -1,3 +1,4 @@
+import { robotSetup, mirrorRobot, setupControl } from './robot.js';
 import { placementMap, placementTargets } from './placement.js';
 import { currentDrills, userCustomDrills, levelFor, saveDrillsToStorage, saveCollections, collections, currentCollectionId, getCollection, findUserDrill, makeDrillKey, createCollection, validateCollectionName, COLLECTION_NAME_MAX, calculateRPMs, reverseCalculate } from './state.js';
 import { SPIN_LIMITS, MAX_DRILLS_PER_COLLECTION, MAX_BALLS, DEFAULT_HEIGHT } from './constants.js';
@@ -8,6 +9,8 @@ import { askDeleteDrill } from './ui.js';
 
 // --- Local State ---
 let tempDrillData = null;
+let tempRobot;
+let setupPanel;
 let editingDrillKey = null;
 let selectedSaveCat = null; 
 
@@ -15,6 +18,8 @@ let selectedSaveCat = null;
 
 export function openEditor(key) {
     editingDrillKey = key;
+    tempRobot = robotSetup(currentDrills[key]?.robot);
+    setupPanel = null;
     updateTitleDisplay(key);
 
     const chk = document.getElementById('chk-drill-random');
@@ -45,7 +50,7 @@ export function openEditor(key) {
 // What the editor would save: used to notice unsaved changes
 let editorSnapshot = null;
 function editorState() {
-    return JSON.stringify([tempDrillData, !!document.getElementById('chk-drill-random')?.checked]);
+    return JSON.stringify([tempDrillData, tempRobot, !!document.getElementById('chk-drill-random')?.checked]);
 }
 
 // X button / tap outside the window: ask first if something was changed
@@ -107,6 +112,9 @@ export function saveDrillChanges() {
     });
 
     currentDrills[editingDrillKey][levelFor(editingDrillKey)] = tempDrillData;
+    if (currentDrills[editingDrillKey].robot || tempRobot.position !== 8 || tempRobot.direction !== 0) {
+        currentDrills[editingDrillKey].robot = { ...tempRobot };
+    }
     saveDrillsToStorage();
 
     closeEditor();
@@ -238,6 +246,7 @@ function ballFields(ball, single, number, toggle) {
 
     let map;
     function refreshMap() {
+        if (setupPanel?.open) setupPanel.refresh();
         if (!map || map.panel.hidden) return;
         // The editor previews just this ball, including when it is switched off.
         const preview = [...ball];
@@ -319,6 +328,10 @@ function renderEditor() {
     const modalBody = document.getElementById('editor-body');
     modalBody.innerHTML = '';
     applyEditorRules();
+    const expanded = setupPanel?.open;
+    setupPanel = setupControl(tempDrillData, tempRobot);
+    setupPanel.open = !!expanded;
+    modalBody.append(setupPanel);
     
     // Hide "Shuffle balls" toggle if drill has only 1 step
     const shuffleContainer = document.querySelector('.random-toggle-container');
@@ -455,6 +468,7 @@ document.getElementById('mirror-drill').onclick = () => {
         if (openMaps.has(ball)) openMaps.add(mirrored[i][j]);
     }));
     tempDrillData = mirrored;
+    tempRobot = mirrorRobot(tempRobot);
     renderEditor();
     body.scrollTop = scrollTop;
     showToast('Drill mirrored. Tap Mirror drill again to reverse.');
@@ -607,6 +621,7 @@ window.performSaveAs = () => {
     let baseDrill = currentDrills[editingDrillKey] || { 1: [], 2: [], 3: [] }; 
     const newDrillData = JSON.parse(JSON.stringify(baseDrill));
     // A new drill has one version only: the one currently being edited
+    newDrillData.robot = { ...tempRobot };
     newDrillData[1] = tempDrillData;
     newDrillData[2] = [];
     newDrillData[3] = [];

@@ -18,9 +18,13 @@ Tap a drill to review its ball sequence, then choose **Start** or **Edit**. Adju
 
 The table shows horizontal aim from the player’s side. Blue means topspin, red means backspin, and yellow bars show scatter. Numbers match the drill steps. For example, **2.1** is the first variant of ball 2. Rows separate overlapping targets and do not predict landing depth.
 
-In the editor, tap **Placement** on a ball, then tap the table to set Drop in 0.5 increments.
+Open **Edit → Robot setup** to set the manual position for the whole drill. The grid runs from 9–8–7 at the far edge to 3–2–1 near the net. Left and Right select the back corners facing 15° inward. Middle resets to position 8, straight ahead. Positive direction turns toward the player’s right. Move the physical robot yourself before starting.
 
-Check **Mirror drill** before starting to swap left and right for playback. The preview updates immediately. The checkbox stays set for a restart and clears when you reopen a drill.
+The full table shows an estimated coverage fan, a dashed center direction and white aim lines. It assumes the robot is at the center of a grid cell and treats Drop ±10 as ±22°. These settings are for preview only. A yellow ring means the projected line is outside the table halfway between the net and the player’s end.
+
+In the editor, tap **Placement** on a ball, then tap the table to set Drop in 0.5 increments relative to the robot.
+
+Check **Mirror drill** before starting to swap left and right for playback. Follow the mirrored position and direction shown in the preview. The preview updates immediately. The checkbox stays set for a restart and clears when you reopen a drill.
 
 To keep a mirrored version, choose **Edit → Mirror drill**, then **Save** to update the current level or **Save As** to keep a separate copy.
 
@@ -36,6 +40,7 @@ To change the built-in defaults, edit [js/constants.js](js/constants.js).
 
    ```js
    "L-3-points": {
+       robot: { position: 8, direction: 0 },
        1: combine([L_DRIVE_B_1, L_DRIVE_B_1, L_DRIVE_F_1, L_DRIVE_M_1]),
        2: combine([L_DRIVE_B_2, L_DRIVE_B_2, L_DRIVE_F_2, L_DRIVE_M_2]),
        3: combine([L_DRIVE_B_3, L_DRIVE_B_3, L_DRIVE_F_3, L_DRIVE_M_3])

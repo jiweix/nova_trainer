@@ -1,4 +1,4 @@
-import { placementMap, placementTargets } from './placement.js';
+import { robotPreview, mirrorRobot } from './robot.js';
 import { 
     currentDrills, 
     userCustomDrills, 
@@ -145,7 +145,7 @@ function showDrillDetails(key, label, btn) {
         ? 'Restore latest preset · Already matches loaded preset'
         : 'Restore latest preset';
     restore.onclick = () => {
-        if (!window.confirm('Replace all levels of “' + label + '” with the latest preset? Local edits to this drill will be lost.')) return;
+        if (!window.confirm('Replace the robot setup and all levels of “' + label + '” with the latest preset? Local edits to this drill will be lost.')) return;
         try { restorePreset(key); }
         catch {
             status.textContent = 'Could not save the preset. Your edits are unchanged.';
@@ -160,10 +160,11 @@ function showDrillDetails(key, label, btn) {
     mirror.checked = false;
     mirror.onchange = () => {
         const scrollTop = list.scrollTop;
-        renderDetailBalls(list, mirror.checked ? mirroredSteps(steps) : steps);
+        renderDetailBalls(list, mirror.checked ? mirroredSteps(steps) : steps,
+            mirror.checked ? mirrorRobot(drill.robot) : drill.robot);
         list.scrollTop = scrollTop;
     };
-    renderDetailBalls(list, steps);
+    renderDetailBalls(list, steps, drill.robot);
 
     dialog.querySelector('.modal-close').onclick = () => dialog.close();
     dialog.onclick = event => {
@@ -192,14 +193,8 @@ function showDrillDetails(key, label, btn) {
     list.scrollTop = 0;
 }
 
-function renderDetailBalls(list, steps) {
-    list.replaceChildren();
-    const targets = placementTargets(steps);
-    if (targets.length) {
-        const map = placementMap();
-        map.draw(targets);
-        list.append(map.panel);
-    }
+function renderDetailBalls(list, steps, robot) {
+    list.replaceChildren(robotPreview(steps, robot));
     steps.forEach((variants, index) => {
         const row = document.createElement('div');
         row.className = 'detail-step';

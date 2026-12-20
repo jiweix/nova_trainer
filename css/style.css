@@ -1617,3 +1617,57 @@ input, textarea, [contenteditable="true"], .share-code {
 }
 .placement-key span:last-child::before { background: #ffda71; width: 18px; border-radius: 4px; }
 .placement-note { text-align: center; margin-top: 6px; line-height: 1.4; }
+
+/* Manual setup and projected aim. Keep the robot above the net. */
+.robot-preview {
+    --top-color: #1263ca;
+    --back-color: #cf344c;
+    text-align: center;
+    font-size: .82rem;
+    margin-bottom: 12px;
+}
+.robot-preview strong { display: block; margin-top: 3px; }
+.robot-preview svg {
+    display: block;
+    width: min(100%, 260px);
+    margin: 8px auto;
+    background: #123442;
+    border-radius: 12px;
+}
+.robot-preview .placement-note { font-size: .75rem; color: var(--text-light); }
+.robot-setup {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 0 10px;
+    margin-bottom: 10px;
+    font-size: .82rem;
+}
+.robot-setup summary { cursor: pointer; padding: 13px 0; font-weight: 700; }
+.robot-setup summary span { float: right; color: var(--text-light); font-size: .76rem; }
+.robot-setup p { margin: 0 0 10px; color: var(--text-light); }
+.robot-shortcuts, .robot-grid, .robot-angle {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 5px;
+    margin-bottom: 9px;
+}
+.robot-setup button {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    font: inherit;
+    font-weight: 650;
+    border-radius: 8px;
+    min-height: 38px;
+    cursor: pointer;
+    touch-action: manipulation;
+}
+.robot-grid { background: #0c6976; padding: 5px; border-radius: 10px; }
+.robot-grid button { color: white; background: transparent; border-color: #ffffff50; }
+.robot-grid button[aria-pressed="true"] { background: #a2ffce; color: #142f3c; }
+.robot-angle { grid-template-columns: 44px 1fr 44px; align-items: center; text-align: center; }
+.robot-angle button { font-size: 20px; }
+.robot-angle button:disabled { opacity: .4; }
+.robot-stage .robot-preview strong { display: none; }
+.robot-stage svg { width: min(100%, 205px); }
