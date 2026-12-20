@@ -1425,30 +1425,40 @@ input, textarea, [contenteditable="true"], .share-code {
     color: var(--text);
     overflow: hidden;
 }
-#drill-details[open] { display: flex; flex-direction: column; }
+#drill-details[open] { display: flex; flex-direction: column; container-type: inline-size; }
 #drill-details::backdrop { background: rgba(0,0,0,.5); }
 #drill-details .modal-title { white-space: normal; overflow-wrap: anywhere; }
 #drill-details .modal-close { background: transparent; border: none; }
 .detail-actions { display: flex; gap: 10px; }
 #detail-start { background: var(--primary-dim); }
 .detail-overview {
-    display: flex;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) max-content;
     align-items: center;
-    justify-content: space-between;
-    gap: 8px;
+    column-gap: 6px;
     margin-top: 4px;
-    font-size: .9rem;
+    flex: none;
+    white-space: nowrap;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    font-size: 13px;
+    font-size: clamp(12px, 4.7cqi, 15px);
 }
 #detail-summary { font-weight: 600; }
 .detail-mirror {
-    display: flex;
+    display: inline-flex;
     align-items: center;
-    gap: 7px;
+    gap: 6px;
     min-height: 44px;
-    white-space: nowrap;
     cursor: pointer;
 }
-.detail-mirror input { width: 21px; height: 21px; accent-color: var(--primary); margin: 0; }
+.detail-mirror input {
+    flex: none;
+    width: 21px;
+    height: 21px;
+    accent-color: var(--primary);
+    margin: 0;
+}
 #detail-status:not(:empty) { margin-bottom: 10px; color: var(--danger); }
 #detail-balls { overscroll-behavior: contain; padding: 0; }
 .detail-step { padding: 10px 0; border-top: 1px solid var(--border); }
