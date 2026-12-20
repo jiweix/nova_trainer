@@ -67,7 +67,7 @@ export function placementMap(onDrop) {
         lanes.replaceChildren();
         const count = Math.max(1, ...targets.map(t => t.row + 1));
         const hasScatter = targets.some(t => t.scatter > 0);
-        lanes.style.height = Math.max(64, count * (hasScatter ? 44 : 32)) + 'px';
+        lanes.style.minHeight = Math.max(64, count * (hasScatter ? 44 : 32)) + 'px';
         for (const t of targets) {
             const marker = document.createElement('span');
             marker.className = 'placement-marker ' + (t.type === 'top' ? 'top' : 'back');

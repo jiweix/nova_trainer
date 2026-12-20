@@ -135,7 +135,7 @@ function showDrillDetails(key, label, btn) {
     const count = activeBalls(steps);
     const summary = [count + (count === 1 ? ' ball' : ' balls')];
     if (!key.startsWith('cust_')) summary.unshift('Level ' + level);
-    if (drill.random) summary.push('Random order');
+    if (drill.random) summary.push('Random');
     document.getElementById('detail-summary').textContent = summary.join(' · ');
 
     const restore = document.getElementById('restore-preset');

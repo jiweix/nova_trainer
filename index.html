@@ -288,12 +288,13 @@
             <button id="detail-more" aria-label="Increase target">+</button>
         </div>
     </div>
-    <label class="detail-mirror">
-        <input type="checkbox" id="detail-mirror"> Mirror drill
-        <small>Playback only</small>
-    </label>
+    <div class="detail-overview">
+        <div id="detail-summary"></div>
+        <label class="detail-mirror" title="Mirror for playback only">
+            <input type="checkbox" id="detail-mirror"> Mirror drill
+        </label>
+    </div>
     <div id="detail-status" role="status"></div>
-    <div id="detail-summary"></div>
     <button id="restore-preset" hidden>Restore latest preset</button>
     <div class="modal-body" id="detail-balls"></div>
 </dialog>
